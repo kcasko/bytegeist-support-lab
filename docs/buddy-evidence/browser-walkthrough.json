@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-10",
+  "timezone": "America/New_York",
+  "url": "https://supportlab.casko.dev/",
+  "browser": "Playwright Chromium",
+  "checks": {
+    "loadButtonFillsExactCommandWithoutExecution": true,
+    "nextStepDisabledUntilPendingCommandRuns": true,
+    "guidedDnsInvestigationReachedFourChecksAndReflection": true,
+    "dnsDefinitionUsedPlainEnglishPhoneBookAnalogy": true,
+    "diagnosisSubmissionScored100": true,
+    "performanceReportShowsFourSupportedChecks": true,
+    "retryIncidentClearsTranscriptAndBuddyProgress": true,
+    "mobile390By844HasNoHorizontalPageOverflow": true,
+    "inducedCoach503PreservesTerminalHistory": true,
+    "realBedrockRequestRecoversAfterInduced503": true,
+    "delayedOldCoachResponseDoesNotEnterNewIncident": true
+  },
+  "faultInjection": "One coach response was deliberately replaced with HTTP 503 in the browser test. This is an induced UI error test, not evidence of an AWS outage.",
+  "lateResponseTest": "Fetched a real old-session coach response, delayed delivery 2.5 seconds, opened INC-1002, then verified zero assistant messages and no old Buddy command in the new incident.",
+  "screenshots": ["buddy-desktop.png", "buddy-mobile.png", "buddy-resolution.png"],
+  "scope": "Functional walkthrough and viewport check. No participant usability study, exhaustive accessibility audit, or load test."
+}

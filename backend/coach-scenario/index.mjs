@@ -1,4 +1,5 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { planBuddy, buddyInstruction } from "./buddy.mjs";
 
 import {
   DynamoDBDocumentClient,
@@ -348,8 +349,8 @@ Do not immediately reveal the root cause or resolution.
 `;
 }
 
-function buildTutorTool(supportedCommands) {
-  return {
+function buildTutorTool(supportedCommands, guided = false, reflection = false) {
+  const toolConfig = {
     tools: [
       {
         toolSpec: {
@@ -449,9 +450,26 @@ function buildTutorTool(supportedCommands) {
       },
     },
   };
+  if (guided) {
+    const schema = toolConfig.tools[0].toolSpec.inputSchema.json;
+    // The application owns the command and progress. Ask Nova only for
+    // the explanation, question and optional learning observations.
+    schema.properties = {
+      explanation: { type: "string", description: "Required: the complete plain-English explanation shown to the learner. Use at most three short sentences." },
+      question: { type: "string", description: "One short observation or reasoning question for the learner." },
+      concept: schema.properties.concept,
+      learnerUnderstandsConcept: schema.properties.learnerUnderstandsConcept,
+    };
+    schema.required = ["explanation", "question"];
+    if (reflection) {
+      schema.properties.explanation.description = "Explain only the recorded evidence in two short sentences. The investigation is COMPLETE. Do NOT suggest new checks or tests, even if the learner asks for a next check. The next action is writing their diagnosis and fix.";
+      schema.properties.question.enum = ["Which result best supports your diagnosis?"];
+    }
+  }
+  return toolConfig;
 }
 
-function getToolResult(bedrockResponse) {
+function getToolResult(bedrockResponse, requireMessage = true, guided = false) {
   const content =
     bedrockResponse.output?.message?.content ?? [];
 
@@ -466,10 +484,28 @@ function getToolResult(bedrockResponse) {
     );
   }
 
+  if (guided) {
+    const input = toolUse.input;
+    if (typeof input.explanation !== "string" || !input.explanation.trim() ||
+        (input.learnerUnderstandsConcept !== undefined && typeof input.learnerUnderstandsConcept !== "boolean")) {
+      throw new Error("Bedrock returned an incomplete guided explanation.");
+    }
+    input.message = `${input.explanation.trim()}${typeof input.question === "string" && input.question.trim() ? ` ${input.question.trim()}` : ""}`;
+    input.learnerUnderstandsConcept ??= false;
+    input.teachingType = "output_explanation";
+  }
+
+  if (bedrockResponse.stopReason === "max_tokens" ||
+      (requireMessage && (typeof toolUse.input.message !== "string" ||
+      !toolUse.input.message.trim())) ||
+      typeof toolUse.input.learnerUnderstandsConcept !== "boolean") {
+    throw new Error("Bedrock returned an incomplete tutoring response.");
+  }
+
   return toolUse.input;
 }
 
-export const handler = async (event) => {
+export const createHandler = ({ db = dynamodb, model = bedrock } = {}) => async (event) => {
   try {
     const scenarioId = event.pathParameters?.id;
 
@@ -512,7 +548,7 @@ export const handler = async (event) => {
     }
 
     if (
-      !["ask", "hint", "explain", "check"].includes(
+      !["ask", "hint", "explain", "check", "guide"].includes(
         action,
       )
     ) {
@@ -531,7 +567,7 @@ export const handler = async (event) => {
       scenarioResult,
       sessionResult,
     ] = await Promise.all([
-      dynamodb.send(
+      db.send(
         new GetCommand({
           TableName: scenarioTable,
 
@@ -541,9 +577,10 @@ export const handler = async (event) => {
         }),
       ),
 
-      dynamodb.send(
+      db.send(
         new GetCommand({
           TableName: sessionTable,
+          ConsistentRead: true,
 
           Key: {
             sessionId,
@@ -574,8 +611,13 @@ export const handler = async (event) => {
       });
     }
 
+    if (session.expiresAt <= Math.floor(Date.now() / 1000)) {
+      return response(410, { error: "This training session expired. Start a fresh incident." });
+    }
+
     const commandHistory =
       session.commandHistory ?? [];
+    const buddyState = action === "guide" ? planBuddy(scenario, session) : null;
 
     let selectedEvidenceEntry = null;
 
@@ -639,7 +681,7 @@ export const handler = async (event) => {
       (scenario.recommendedCommands ?? []).at(-1) ??
       "";
 
-    const actionInstruction =
+    const actionInstruction = buddyState ? buddyInstruction(buddyState) :
       getActionInstruction(
         action,
         hintLevel,
@@ -846,7 +888,7 @@ ${message || "No additional message."}
 `.trim();
 
     const messages =
-      action === "explain"
+      ["explain", "hint"].includes(action) || buddyState
         ? []
         : formatCoachHistory(
             session.coachHistory ?? [],
@@ -875,20 +917,47 @@ ${message || "No additional message."}
         messages,
 
         toolConfig: buildTutorTool(
-          supportedSimulatorCommands,
+          buddyState ? [buddyState.pendingCommand].filter(Boolean) : supportedSimulatorCommands,
+          Boolean(buddyState),
+          buddyState?.phase === "reflect",
         ),
 
         inferenceConfig: {
-          maxTokens: 600,
-          temperature: 0.1,
+          maxTokens: 1200,
+          temperature: 0,
         },
+        additionalModelRequestFields: { inferenceConfig: { topK: 1 } },
       });
 
-    const bedrockResponse =
-      await bedrock.send(command);
-
-    const tutor =
-      getToolResult(bedrockResponse);
+    let bedrockResponse = await model.send(command);
+    let tutor;
+    // Hints use the existing code-owned ladder; check actions use the
+    // assessment fields. Their raw model message is not displayed.
+    const requireMessage = !["hint", "check"].includes(action);
+    try {
+      tutor = getToolResult(bedrockResponse, requireMessage, Boolean(buddyState));
+    } catch (shapeError) {
+      const toolUse = bedrockResponse.output?.message?.content?.find(
+        (block) => block.toolUse?.name === tutorToolName,
+      )?.toolUse;
+      if (!toolUse?.toolUseId) throw shapeError;
+      // Nova can omit a required field despite the schema. Give it one
+      // explicit tool error to repair; never fabricate a model response.
+      bedrockResponse = await model.send(new ConverseCommand({
+        ...command.input,
+        messages: [...messages, bedrockResponse.output.message, {
+          role: "user",
+          content: [{ toolResult: {
+            toolUseId: toolUse.toolUseId,
+            status: "error",
+            content: [{ text: buddyState
+              ? "Invalid guided object. Call deliver_tutoring_response again. explanation MUST contain the complete plain-English teaching text, and question MUST contain one observation question. Include both fields."
+              : "Invalid tutoring object. Call deliver_tutoring_response again with ALL required fields. message MUST contain the actual complete teaching text, and learnerUnderstandsConcept MUST be a JSON boolean." }],
+          } }],
+        }],
+      }));
+      tutor = getToolResult(bedrockResponse, requireMessage, Boolean(buddyState));
+    }
 
     const rawSuggestedCommand =
       supportedSimulatorCommands.includes(
@@ -897,7 +966,7 @@ ${message || "No additional message."}
         ? tutor.suggestedCommand
         : "";
 
-    const suggestedCommand =
+    const suggestedCommand = buddyState ? buddyState.pendingCommand :
       action === "hint"
         ? hintLevel >= 4 &&
           supportedSimulatorCommands.includes(
@@ -978,6 +1047,12 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
       );
     }
 
+    if (buddyState && !tutorMessage.includes("?")) {
+      tutorMessage = `${tutorMessage} ${buddyState.pendingCommand
+        ? "What do you notice in the command's output?"
+        : "Which result best supports your diagnosis?"}`;
+    }
+
     if (
       tutor.teachingType === "exact_command" &&
       suggestedCommand &&
@@ -999,6 +1074,12 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
       String(
         tutor.suggestedNextAction ?? "",
       ).trim();
+
+    if (buddyState) {
+      suggestedNextAction = buddyState.pendingCommand
+        ? `Run ${buddyState.pendingCommand}, then tell Buddy what you notice.`
+        : "Use the collected evidence to write your diagnosis and proposed fix below.";
+    }
 
     const mentionsSupportedCommand =
       supportedSimulatorCommands.some(
@@ -1023,7 +1104,7 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
     ) {
       suggestedNextAction =
         `Run ${suggestedCommand} and interpret the evidence it returns.`;
-    } else if (
+    } else if (!buddyState &&
       /\b(run|use|try|execute|type)\b/i.test(
         suggestedNextAction,
       ) &&
@@ -1126,7 +1207,7 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
       },
     ];
 
-    await dynamodb.send(
+    await db.send(
       new UpdateCommand({
         TableName: sessionTable,
 
@@ -1147,6 +1228,7 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
             misconceptionsDetected = :misconceptionsDetected,
             updatedAt = :updatedAt,
             expiresAt = :expiresAt
+            ${buddyState ? ", buddyState = :buddyState" : ""}
         `,
 
         ConditionExpression:
@@ -1178,12 +1260,15 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
 
           ":scenarioId":
             scenarioId,
+          ...(buddyState ? { ":buddyState": buddyState } : {}),
         },
       }),
     );
 
     return response(200, {
       sessionId,
+      ...(buddyState ? { buddyState } : {}),
+      model: { provider: "Amazon Bedrock", modelId, requestId: bedrockResponse.$metadata?.requestId },
 
       message:
         tutorMessage,
@@ -1226,6 +1311,8 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
     });
   }
 };
+
+export const handler = createHandler();
 
 function response(statusCode, body) {
   return {

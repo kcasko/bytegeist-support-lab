@@ -1,0 +1,67 @@
+{
+    "Item": {
+        "buddyState": {
+            "M": {
+                "phase": {
+                    "S": "reflect"
+                },
+                "completedCommands": {
+                    "L": [
+                        {
+                            "S": "aws sts get-caller-identity"
+                        },
+                        {
+                            "S": "aws s3 ls s3://bytegeist-reports"
+                        },
+                        {
+                            "S": "aws iam list-attached-user-policies --user-name jlee"
+                        },
+                        {
+                            "S": "aws iam get-policy-version --policy-arn arn:aws:iam::123456789012:policy/bytegeistdeveloperbase --version-id v3"
+                        }
+                    ]
+                },
+                "pendingCommand": {
+                    "S": ""
+                },
+                "latestEvidence": {
+                    "M": {
+                        "supported": {
+                            "BOOL": true
+                        },
+                        "timestamp": {
+                            "S": "2026-10-11T00:31:14.663Z"
+                        },
+                        "output": {
+                            "S": "{\n    \"PolicyVersion\": {\n        \"Document\": {\n            \"Version\": \"2012-10-17\",\n            \"Statement\": [\n                {\n                    \"Effect\": \"Allow\",\n                    \"Action\": [\n                        \"s3:ListAllMyBuckets\",\n                        \"s3:GetBucketLocation\"\n                    ],\n                    \"Resource\": \"*\"\n                },\n                {\n                    \"Effect\": \"Allow\",\n                    \"Action\": [\n                        \"s3:GetObject\"\n                    ],\n                    \"Resource\": \"arn:aws:s3:::bytegeist-reports/*\"\n                }\n            ]\n        }\n    }\n}"
+                        },
+                        "kind": {
+                            "S": "simulated"
+                        },
+                        "command": {
+                            "S": "aws iam get-policy-version --policy-arn arn:aws:iam::123456789012:policy/bytegeistdeveloperbase --version-id v3"
+                        }
+                    }
+                },
+                "totalChecks": {
+                    "N": "4"
+                },
+                "step": {
+                    "N": "4"
+                }
+            }
+        },
+        "hintLevel": {
+            "N": "4"
+        },
+        "scenarioId": {
+            "S": "s3-003"
+        },
+        "sessionId": {
+            "S": "a8baf7e6-ac42-446f-b7d5-bbca5696792d"
+        },
+        "updatedAt": {
+            "S": "2026-10-11T00:31:24.215Z"
+        }
+    }
+}

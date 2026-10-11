@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BrandMark, HeroArt, CoachMascot } from "./Art.jsx";
+import { BrandMark, CoachMascot } from "./Art.jsx";
 import heroBannerUrl from "./assets/bytegeist-lab-banner.webp";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -20,33 +20,6 @@ const Icon = ({ path, size = 16, fill = "none" }) => (
     {path}
   </svg>
 );
-const IconBrand = () => (
-  <Icon
-    path={
-      <>
-        <path d="M12 3v3" />
-        <path d="M12 18v3" />
-        <path d="M5 12H2" />
-        <path d="M22 12h-3" />
-        <circle cx="12" cy="12" r="6" />
-        <path d="M9 12h6" />
-        <path d="M12 9v6" />
-      </>
-    }
-    size={20}
-  />
-);
-const IconTicket = () => (
-  <Icon
-    path={
-      <>
-        <path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6z" />
-        <path d="M12 6v12" strokeDasharray="2 2" />
-      </>
-    }
-    size={18}
-  />
-);
 const IconTerminal = () => (
   <Icon
     path={
@@ -54,17 +27,6 @@ const IconTerminal = () => (
         <rect x="3" y="4" width="18" height="16" rx="2" />
         <path d="M7 9l3 3-3 3" />
         <path d="M13 15h4" />
-      </>
-    }
-    size={16}
-  />
-);
-const IconSparkle = () => (
-  <Icon
-    path={
-      <>
-        <path d="M12 3l1.6 4.2L18 9l-4.4 1.8L12 15l-1.6-4.2L6 9l4.4-1.8L12 3z" />
-        <path d="M19 15l.8 2 2 .8-2 .8L19 21l-.8-2-2-.8 2-.8L19 15z" />
       </>
     }
     size={16}
@@ -125,51 +87,6 @@ const IconSend = () => (
 const IconArrowLeft = () => (
   <Icon path={<path d="M15 6l-6 6 6 6" />} size={16} />
 );
-const IconUser = () => (
-  <Icon
-    path={
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21a8 8 0 0 1 16 0" />
-      </>
-    }
-    size={16}
-  />
-);
-const IconBuilding = () => (
-  <Icon
-    path={
-      <>
-        <rect x="4" y="4" width="16" height="16" rx="1" />
-        <path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h8" />
-      </>
-    }
-    size={16}
-  />
-);
-const IconMonitor = () => (
-  <Icon
-    path={
-      <>
-        <rect x="3" y="4" width="18" height="12" rx="2" />
-        <path d="M8 20h8M12 16v4" />
-      </>
-    }
-    size={16}
-  />
-);
-const IconTarget = () => (
-  <Icon
-    path={
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="12" cy="12" r="1" fill="currentColor" />
-      </>
-    }
-    size={16}
-  />
-);
 const IconBook = () => (
   <Icon
     path={
@@ -187,17 +104,6 @@ const IconWarn = () => (
       <>
         <path d="M12 3L2 20h20L12 3z" />
         <path d="M12 10v5M12 18v.01" />
-      </>
-    }
-    size={16}
-  />
-);
-const IconGear = () => (
-  <Icon
-    path={
-      <>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
       </>
     }
     size={16}
@@ -264,15 +170,6 @@ const IconUserSm = () => (
 );
 
 /* ---------- helpers ---------- */
-function initials(name) {
-  if (!name) return "?";
-  return name
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 
 function App() {
   const [activeScenario, setActiveScenario] = useState(null);
@@ -307,6 +204,8 @@ function App() {
   const [coachHistory, setCoachHistory] = useState([]);
   const [isCoachLoading, setIsCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState("");
+  const [buddyState, setBuddyState] = useState(null);
+  const [buddyModel, setBuddyModel] = useState(null);
   const [coachLearningState, setCoachLearningState] = useState({
     concept: "",
     suggestedNextAction: "",
@@ -318,6 +217,7 @@ function App() {
   const terminalRef = useRef(null);
   const commandInputRef = useRef(null);
   const coachHistoryRef = useRef(null);
+  const activeSessionRef = useRef("");
 
   useEffect(() => {
     async function loadScenarios() {
@@ -401,6 +301,12 @@ function App() {
   }
 
   async function startScenario(scenario) {
+    activeSessionRef.current = "";
+    setBuddyState(null);
+    setBuddyModel(null);
+    setIsCoachLoading(false);
+    setCommandHistoryStack([]);
+    setCommandHistoryIdx(-1);
     setActiveScenario(scenario);
     window.scrollTo({ top: 0, behavior: "auto" });
     setCommand("");
@@ -428,6 +334,7 @@ function App() {
     setIsStartingSession(true);
     try {
       const session = await createTutorSession(scenario.id);
+      activeSessionRef.current = session.sessionId;
       setSessionId(session.sessionId);
       setHintLevel(session.hintLevel ?? 1);
       requestAnimationFrame(() => {
@@ -449,6 +356,7 @@ function App() {
     setIsStartingSession(true);
     try {
       const session = await createTutorSession(activeScenario.id);
+      activeSessionRef.current = session.sessionId;
       setSessionId(session.sessionId);
       setHintLevel(session.hintLevel ?? 1);
     } catch (error) {
@@ -462,6 +370,10 @@ function App() {
   }
 
   function returnHome() {
+    activeSessionRef.current = "";
+    setBuddyState(null);
+    setBuddyModel(null);
+    setIsCoachLoading(false);
     setActiveScenario(null);
     window.scrollTo({ top: 0, behavior: "auto" });
     setCommand("");
@@ -490,7 +402,8 @@ function App() {
   async function runCommand(event) {
     event.preventDefault();
     const submittedCommand = command.trim();
-    if (!submittedCommand || isRunningCommand || !sessionId) return;
+    if (!submittedCommand || isRunningCommand || isCoachLoading || !sessionId) return;
+    const requestSession = sessionId;
 
     setCommand("");
     setCommandHistoryStack((prev) => {
@@ -520,6 +433,7 @@ function App() {
         throw new Error(message);
       }
       const data = await response.json();
+      if (activeSessionRef.current !== requestSession) return;
       setHistory((currentHistory) => [
         ...currentHistory,
         {
@@ -530,6 +444,7 @@ function App() {
         },
       ]);
     } catch (error) {
+      if (activeSessionRef.current !== requestSession) return;
       console.error("Command request failed:", error);
       setHistory((currentHistory) => [
         ...currentHistory,
@@ -541,7 +456,7 @@ function App() {
         },
       ]);
     } finally {
-      setIsRunningCommand(false);
+      if (activeSessionRef.current === requestSession) setIsRunningCommand(false);
       requestAnimationFrame(() => {
         commandInputRef.current?.focus({ preventScroll: true });
       });
@@ -554,7 +469,8 @@ function App() {
     displayMessage = "",
     selectedEvidence = null
   ) {
-    if (!sessionId || isCoachLoading) return;
+    if (!sessionId || isCoachLoading || isRunningCommand) return;
+    const requestSession = sessionId;
     setCoachError("");
     setIsCoachLoading(true);
 
@@ -587,6 +503,11 @@ function App() {
         throw new Error(errorMessage);
       }
       const data = await response.json();
+      if (activeSessionRef.current !== requestSession) return;
+      if (data.buddyState) {
+        setBuddyState(data.buddyState);
+        setBuddyModel(data.model ?? null);
+      }
       setCoachHistory((current) => [
         ...current,
         {
@@ -605,10 +526,11 @@ function App() {
         misconceptionsDetected: data.misconceptionsDetected ?? [],
       });
     } catch (error) {
+      if (activeSessionRef.current !== requestSession) return;
       console.error("Coach request failed:", error);
-      setCoachError(error.message || "The AI coach is unavailable.");
+      setCoachError(`${error.message || "Buddy is unavailable."} Your terminal evidence is still here. Try again when you're ready.`);
     } finally {
-      setIsCoachLoading(false);
+      if (activeSessionRef.current === requestSession) setIsCoachLoading(false);
     }
   }
 
@@ -617,7 +539,7 @@ function App() {
     const message = coachInput.trim();
     if (!message || isCoachLoading) return;
     setCoachInput("");
-    await requestCoach("ask", message, message);
+    await requestCoach(buddyState ? "guide" : "ask", message, message);
   }
 
   async function getHint() {
@@ -1349,7 +1271,7 @@ function App() {
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck="false"
-                readOnly={isRunningCommand || !sessionId}
+                readOnly={isRunningCommand || isCoachLoading || !sessionId}
                 placeholder={
                   sessionId
                     ? "Type a command  (↑/↓ for history)"
@@ -1370,7 +1292,7 @@ function App() {
                   <span className="tutor-led" />
                   tutor <span className="tutor-ver">v1</span>
                 </span>
-                <h2>AI Coach</h2>
+                <h2>Troubleshooting Buddy</h2>
                 <span className="badge badge-pill badge-tutor">
                   bedrock
                 </span>
@@ -1392,6 +1314,27 @@ function App() {
             </div>
 
             <div className="coach-body">
+              <div className="buddy-step" aria-live="polite">
+                <p className="buddy-intro">One check at a time. You run it, we reason through it.</p>
+                {buddyState && <>
+                  <p><strong>{buddyState.completedCommands.length} of {buddyState.totalChecks} checks collected</strong> · {buddyState.phase === "reflect" ? "Ready to explain your findings" : `Check ${buddyState.step}`}</p>
+                  {buddyState.pendingCommand && <>
+                    <code className="buddy-command">{buddyState.pendingCommand}</code>
+                    <button type="button" className="btn btn-ghost"
+                      disabled={isCoachLoading || isRunningCommand}
+                      onClick={() => {
+                        setCommand(buddyState.pendingCommand);
+                        commandInputRef.current?.focus({ preventScroll: true });
+                      }}>Load command into terminal</button>
+                    <p className="buddy-note">Press Enter in the terminal to run this simulated check.</p>
+                  </>}
+                  {buddyModel && <p className="buddy-note">Response received from {buddyModel.provider} · Nova Micro</p>}
+                </>}
+                <button type="button" className="btn btn-primary"
+                  disabled={!sessionId || isCoachLoading || isRunningCommand || (buddyState?.pendingCommand && !history.some((entry) => entry.supported && entry.command.trim().replace(/\s+/g, " ").toLowerCase() === buddyState.pendingCommand.toLowerCase()))}
+                  onClick={() => requestCoach("guide", "", buddyState ? "Review my result and guide my next step." : "Walk me through this incident, one step at a time.")}
+                >{buddyState ? buddyState.phase === "reflect" ? "Help me reason through the evidence" : "Review result + next step" : "Start guided troubleshooting"}</button>
+              </div>
               <div
                 className="coach-history"
                 ref={coachHistoryRef}
@@ -1399,14 +1342,14 @@ function App() {
                 aria-live="polite"
                 aria-relevant="additions"
                 aria-busy={isCoachLoading}
-                aria-label="AI Coach conversation"
+                aria-label="Troubleshooting Buddy conversation"
               >
                 {coachHistory.length === 0 && (
                   <div className="coach-empty">
                     <div className="coach-mascot-wrap">
                       <CoachMascot />
                     </div>
-                    <p className="coach-empty-title">Coach standing by</p>
+                    <p className="coach-empty-title">Your troubleshooting partner is ready</p>
                     <p className="coach-empty-sub">
                       Ask a question, request a hint, or investigate
                       the incident in the terminal.
@@ -1466,7 +1409,7 @@ function App() {
                     <div className="msg-bubble">
                       <div className="msg-role">
                         {entry.role === "assistant"
-                          ? "AI Coach"
+                          ? "Buddy"
                           : "You"}
                       </div>
                       <p className="msg-text">{entry.message}</p>
@@ -1579,7 +1522,8 @@ function App() {
                   value={coachInput}
                   onChange={(e) => setCoachInput(e.target.value)}
                   placeholder="Ask a question, get a hint, or share your thinking…"
-                  disabled={!sessionId || isCoachLoading}
+                  disabled={!sessionId || isCoachLoading || isRunningCommand}
+                  aria-label="Message Troubleshooting Buddy"
                 />
                 <button
                   type="submit"

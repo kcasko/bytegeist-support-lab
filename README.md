@@ -34,6 +34,30 @@ The AI coach can guide reasoning, explain evidence, correct misconceptions, and 
 - Receive final AI coaching based on the actual troubleshooting transcript.
 - Retry an incident with a fresh server-side tutoring session.
 
+## Troubleshooting Buddy
+
+Choose **Start guided troubleshooting** inside an incident to investigate one check at a time. Buddy explains the reason for the next supported simulator command, asks an observation question, and tracks collected checks from the server transcript. **Load command into terminal** fills the command field; the learner presses Enter to execute it. **Review result + next step** then interprets the recorded result and offers the next check. Once checks are collected, Buddy asks the learner to explain the evidence and write a diagnosis and fix.
+
+The existing free-form questions, progressive hints, exact-output explanations, reasoning checks, scoring, and learner report remain available. Guided progress measures evidence collection, not demonstrated understanding or a repaired real system. The model integration uses Amazon Bedrock Nova Micro; the terminal itself is a simulation.
+
+Run the automated Buddy checks:
+
+```powershell
+npm ci --prefix backend/coach-scenario
+npm test --prefix backend/coach-scenario
+npm run lint --prefix frontend
+npm run build --prefix frontend
+```
+
+Run the integration checks against the deployed API (creates disposable training sessions and makes real Bedrock calls):
+
+```powershell
+$env:BYTEGEIST_TEST_API='https://28rhvoyde7.execute-api.us-east-1.amazonaws.com'
+node backend/coach-scenario/live-buddy-check.mjs docs/buddy-evidence/live-api-results.json
+```
+
+See [Buddy verification evidence](docs/buddy-evidence/README.md) for the tested deployment, results, and limitations.
+
 ## Current incidents
 
 | Ticket | Scenario | Domain | Difficulty |

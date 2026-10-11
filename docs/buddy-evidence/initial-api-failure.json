@@ -1,0 +1,1020 @@
+{
+  "startedAt": "2026-10-11T00:10:20.738Z",
+  "api": "https://28rhvoyde7.execute-api.us-east-1.amazonaws.com",
+  "runs": [
+    {
+      "id": "cloud-network-005",
+      "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+      "guidance": [
+        {
+          "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 1,
+            "totalChecks": 4,
+            "completedCommands": [],
+            "pendingCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+            "latestEvidence": null
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "9739d1fb-c00a-4a25-a689-6cab2c9b0de5"
+          },
+          "message": "Let's start by confirming the EC2 instance is running and healthy. This will help us understand if the issue lies with the instance itself or elsewhere.",
+          "teachingType": "concept_hint",
+          "concept": "EC2 instance state",
+          "suggestedNextAction": "Run aws ec2 describe-instances --instance-ids i-0bytegeist123, then tell Buddy what you notice.",
+          "suggestedCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "EC2 instance state"
+          ],
+          "misconceptionsDetected": []
+        },
+        {
+          "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 1,
+            "totalChecks": 4,
+            "completedCommands": [],
+            "pendingCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+            "latestEvidence": null
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "67714011-b083-4998-a44e-f89744e71505"
+          },
+          "message": "The EC2 instance state tells us if the server is running and healthy. Let's confirm this first.",
+          "teachingType": "concept_hint",
+          "concept": "EC2 instance state",
+          "suggestedNextAction": "Run aws ec2 describe-instances --instance-ids i-0bytegeist123, then tell Buddy what you notice.",
+          "suggestedCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "EC2 instance state"
+          ],
+          "misconceptionsDetected": []
+        },
+        {
+          "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 2,
+            "totalChecks": 4,
+            "completedCommands": [
+              "aws ec2 describe-instances --instance-ids i-0bytegeist123"
+            ],
+            "pendingCommand": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+            "latestEvidence": {
+              "command": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+              "timestamp": "2026-10-11T00:10:28.442Z",
+              "kind": "simulated",
+              "supported": true,
+              "output": "{\n    \"Reservations\": [\n        {\n            \"Instances\": [\n                {\n                    \"InstanceId\": \"i-0bytegeist123\",\n                    \"InstanceType\": \"t3.small\",\n                    \"State\": {\n                        \"Code\": 16,\n                        \"Name\": \"running\"\n                    },\n                    \"PrivateIpAddress\": \"10.0.2.25\",\n                    \"VpcId\": \"vpc-bytegeist\",\n                    \"SubnetId\": \"subnet-app-2a\",\n                    \"SecurityGroups\": [\n                        {\n                            \"GroupName\": \"bytegeist-web\",\n                            \"GroupId\": \"sg-bytegeist-web\"\n                        }\n                    ],\n                    \"LaunchTime\": \"2026-09-18T02:41:11Z\"\n                }\n            ]\n        }\n    ]\n}"
+            }
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "eee327b6-e4ae-4604-9a19-74f7ba02ea7e"
+          },
+          "message": "The EC2 instance is running, which is good. Now let's check the security group rules to ensure they allow traffic on the necessary port. This will help us determine if the issue lies with the network configuration.",
+          "teachingType": "output_explanation",
+          "concept": "EC2 instance state",
+          "suggestedNextAction": "Run aws ec2 describe-security-groups --group-ids sg-bytegeist-web, then tell Buddy what you notice.",
+          "suggestedCommand": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "EC2 instance state"
+          ],
+          "misconceptionsDetected": []
+        },
+        {
+          "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 3,
+            "totalChecks": 4,
+            "completedCommands": [
+              "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+              "aws ec2 describe-security-groups --group-ids sg-bytegeist-web"
+            ],
+            "pendingCommand": "curl http://10.0.2.25",
+            "latestEvidence": {
+              "output": "{\n    \"SecurityGroups\": [\n        {\n            \"GroupId\": \"sg-bytegeist-web\",\n            \"GroupName\": \"bytegeist-web\",\n            \"VpcId\": \"vpc-bytegeist\",\n            \"IpPermissions\": [\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 80,\n                    \"ToPort\": 80,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.0.0/16\",\n                            \"Description\": \"internal VPC access to bytegeist-web\"\n                        }\n                    ]\n                },\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 22,\n                    \"ToPort\": 22,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.1.0/24\",\n                            \"Description\": \"ops jumphost SSH\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+              "kind": "simulated",
+              "timestamp": "2026-10-11T00:10:29.762Z",
+              "supported": true,
+              "command": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web"
+            }
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "c8fec90d-b869-4b26-8de2-70db6f15227c"
+          },
+          "message": "The EC2 instance is running and the security group rules allow traffic on port 80. Now, let's check if the application service is running on the instance. This will help us determine if the issue lies with the application itself.",
+          "teachingType": "concept_hint",
+          "concept": "network path",
+          "suggestedNextAction": "Run curl http://10.0.2.25, then tell Buddy what you notice.",
+          "suggestedCommand": "curl http://10.0.2.25",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "EC2 instance state",
+            "network path"
+          ],
+          "misconceptionsDetected": []
+        },
+        {
+          "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 4,
+            "totalChecks": 4,
+            "completedCommands": [
+              "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+              "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+              "curl http://10.0.2.25"
+            ],
+            "pendingCommand": "systemctl status bytegeist-web",
+            "latestEvidence": {
+              "output": "curl: (7) Failed to connect to 10.0.2.25 port 80 after 3 ms: Connection refused",
+              "kind": "simulated",
+              "timestamp": "2026-10-11T00:10:31.062Z",
+              "supported": true,
+              "command": "curl http://10.0.2.25"
+            }
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "d73d1aae-4068-4115-8ee2-22de56c24ad6"
+          },
+          "message": "Now that we've confirmed the EC2 instance is running and the security group rules allow traffic on port 80, let's check if the application service is running on the instance. This will help us determine if the issue lies with the application itself. Run: systemctl status bytegeist-web.",
+          "teachingType": "exact_command",
+          "concept": "application service status",
+          "suggestedNextAction": "Run systemctl status bytegeist-web, then tell Buddy what you notice.",
+          "suggestedCommand": "systemctl status bytegeist-web",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "EC2 instance state",
+            "network path",
+            "application service status"
+          ],
+          "misconceptionsDetected": []
+        },
+        {
+          "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+          "buddyState": {
+            "phase": "reflect",
+            "step": 4,
+            "totalChecks": 4,
+            "completedCommands": [
+              "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+              "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+              "curl http://10.0.2.25",
+              "systemctl status bytegeist-web"
+            ],
+            "pendingCommand": "",
+            "latestEvidence": {
+              "command": "systemctl status bytegeist-web",
+              "kind": "simulated",
+              "timestamp": "2026-10-11T00:10:32.262Z",
+              "output": "○ bytegeist-web.service - ByteGeist status web app\n     Loaded: loaded (/etc/systemd/system/bytegeist-web.service; enabled; preset: enabled)\n     Active: inactive (dead) since Tue 2026-09-22 08:47:19 UTC; 46min ago\n   Duration: 6d 12h 04min\n    Process: 4110 ExecStopPost=/usr/local/bin/bytegeist-web-drain (code=exited, status=0/SUCCESS)\n   Main PID: 4102 (code=exited, status=0/SUCCESS)\n\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopping bytegeist-web.service...\nSep 22 08:47:19 web-lin-02 systemd[1]: bytegeist-web.service: Deactivated successfully.\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopped bytegeist-web.service.",
+              "supported": true
+            }
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "aac3f653-9604-4691-9a71-3389d425b839"
+          },
+          "message": "The application service is currently inactive (dead). This means nothing is listening on port 80. To fix this, you need to start the service. Let's reflect on what this means and what steps you might take next.",
+          "teachingType": "output_explanation",
+          "concept": "application service status",
+          "suggestedNextAction": "Continue investigating using one of the supported simulator commands.",
+          "suggestedCommand": "",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "EC2 instance state",
+            "network path",
+            "application service status"
+          ],
+          "misconceptionsDetected": []
+        }
+      ],
+      "commandHistory": [
+        {
+          "command": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+          "output": "{\n    \"Reservations\": [\n        {\n            \"Instances\": [\n                {\n                    \"InstanceId\": \"i-0bytegeist123\",\n                    \"InstanceType\": \"t3.small\",\n                    \"State\": {\n                        \"Code\": 16,\n                        \"Name\": \"running\"\n                    },\n                    \"PrivateIpAddress\": \"10.0.2.25\",\n                    \"VpcId\": \"vpc-bytegeist\",\n                    \"SubnetId\": \"subnet-app-2a\",\n                    \"SecurityGroups\": [\n                        {\n                            \"GroupName\": \"bytegeist-web\",\n                            \"GroupId\": \"sg-bytegeist-web\"\n                        }\n                    ],\n                    \"LaunchTime\": \"2026-09-18T02:41:11Z\"\n                }\n            ]\n        }\n    ]\n}",
+          "supported": true,
+          "kind": "simulated"
+        },
+        {
+          "command": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+          "output": "{\n    \"SecurityGroups\": [\n        {\n            \"GroupId\": \"sg-bytegeist-web\",\n            \"GroupName\": \"bytegeist-web\",\n            \"VpcId\": \"vpc-bytegeist\",\n            \"IpPermissions\": [\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 80,\n                    \"ToPort\": 80,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.0.0/16\",\n                            \"Description\": \"internal VPC access to bytegeist-web\"\n                        }\n                    ]\n                },\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 22,\n                    \"ToPort\": 22,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.1.0/24\",\n                            \"Description\": \"ops jumphost SSH\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+          "supported": true,
+          "kind": "simulated"
+        },
+        {
+          "command": "curl http://10.0.2.25",
+          "output": "curl: (7) Failed to connect to 10.0.2.25 port 80 after 3 ms: Connection refused",
+          "supported": true,
+          "kind": "simulated"
+        },
+        {
+          "command": "systemctl status bytegeist-web",
+          "output": "○ bytegeist-web.service - ByteGeist status web app\n     Loaded: loaded (/etc/systemd/system/bytegeist-web.service; enabled; preset: enabled)\n     Active: inactive (dead) since Tue 2026-09-22 08:47:19 UTC; 46min ago\n   Duration: 6d 12h 04min\n    Process: 4110 ExecStopPost=/usr/local/bin/bytegeist-web-drain (code=exited, status=0/SUCCESS)\n   Main PID: 4102 (code=exited, status=0/SUCCESS)\n\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopping bytegeist-web.service...\nSep 22 08:47:19 web-lin-02 systemd[1]: bytegeist-web.service: Deactivated successfully.\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopped bytegeist-web.service.",
+          "supported": true,
+          "kind": "simulated"
+        }
+      ],
+      "score": {
+        "total": 100,
+        "diagnosisScore": 50,
+        "solutionScore": 30,
+        "troubleshootingScore": 20,
+        "commandsUsed": 4,
+        "expectedDiagnosis": "The EC2 instance is running and healthy, the security group permits TCP 80 from the VPC, and 10.0.2.25 is reachable at the network layer (ping succeeds). HTTP fails with Connection refused because the bytegeist-web service on the instance is stopped — nothing is listening on port 80. The problem is the application layer, not AWS networking.",
+        "expectedSolution": "Start the bytegeist-web service on the instance (systemctl start bytegeist-web), verify it stays active and is listening on port 80, and ensure it is enabled so it starts automatically on boot. Do not modify the security group, EC2 instance state, or VPC routing — those layers are already correct.",
+        "feedback": "What you did well:\nYou correctly identified that the issue was at the application layer, not the networking layer.\n\nWhat to improve:\nYour diagnosis and resolution were accurate, but you could have provided more details on how to ensure the service starts automatically on boot.\n\nReal-world takeaway:\nAlways verify that services are configured to start automatically on boot to prevent similar issues in the future. This ensures continuous availability of your applications."
+      }
+    },
+    {
+      "id": "dns-001",
+      "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+      "guidance": [
+        {
+          "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 1,
+            "totalChecks": 4,
+            "completedCommands": [],
+            "pendingCommand": "ping 8.8.8.8",
+            "latestEvidence": null
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "da574fcf-b88b-4222-a279-b823740c0f58"
+          },
+          "message": "Let's start by checking your internet connection. This will help us determine if the issue is related to your network setup.",
+          "teachingType": "concept_hint",
+          "concept": "network connectivity",
+          "suggestedNextAction": "Run ping 8.8.8.8, then tell Buddy what you notice.",
+          "suggestedCommand": "ping 8.8.8.8",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "network connectivity"
+          ],
+          "misconceptionsDetected": []
+        },
+        {
+          "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 1,
+            "totalChecks": 4,
+            "completedCommands": [],
+            "pendingCommand": "ping 8.8.8.8",
+            "latestEvidence": null
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "3ae53aee-5753-4279-8fcb-7e306f690e05"
+          },
+          "message": "Your command wasn't supported, which means we can't use it to check anything. Let's try a supported command instead. This will help us see if your internet connection is working.",
+          "teachingType": "misconception_correction",
+          "concept": "network connectivity",
+          "suggestedNextAction": "Run ping 8.8.8.8, then tell Buddy what you notice.",
+          "suggestedCommand": "ping 8.8.8.8",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "Unsupported command",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "network connectivity"
+          ],
+          "misconceptionsDetected": [
+            "Unsupported command"
+          ]
+        },
+        {
+          "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+          "buddyState": {
+            "phase": "investigate",
+            "step": 2,
+            "totalChecks": 4,
+            "completedCommands": [
+              "ping 8.8.8.8"
+            ],
+            "pendingCommand": "ping fileserver01",
+            "latestEvidence": {
+              "timestamp": "2026-10-11T00:10:41.121Z",
+              "command": "ping 8.8.8.8",
+              "kind": "simulated",
+              "output": "Pinging 8.8.8.8 with 32 bytes of data:\n\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\nReply from 8.8.8.8: bytes=32 time=17ms TTL=117\nReply from 8.8.8.8: bytes=32 time=19ms TTL=117\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\n\nPing statistics for 8.8.8.8:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)",
+              "supported": true
+            }
+          },
+          "model": {
+            "provider": "Amazon Bedrock",
+            "modelId": "amazon.nova-micro-v1:0",
+            "requestId": "27b5c623-2bcb-401c-90e8-4cf1f60f1511"
+          },
+          "message": "Great! You've confirmed your internet connection is working. Now let's see if your computer can resolve the hostname 'fileserver01'. This will help us understand if there's a DNS issue.",
+          "teachingType": "output_explanation",
+          "concept": "network connectivity",
+          "suggestedNextAction": "Run ping fileserver01, then tell Buddy what you notice.",
+          "suggestedCommand": "ping fileserver01",
+          "learnerUnderstandsConcept": false,
+          "misconceptionDetected": "Unsupported command",
+          "hintLevel": 1,
+          "conceptsDemonstrated": [],
+          "conceptsNeedingHelp": [
+            "network connectivity"
+          ],
+          "misconceptionsDetected": [
+            "Unsupported command"
+          ]
+        }
+      ],
+      "commandHistory": [
+        {
+          "command": "ping 8.8.8.8",
+          "output": "Pinging 8.8.8.8 with 32 bytes of data:\n\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\nReply from 8.8.8.8: bytes=32 time=17ms TTL=117\nReply from 8.8.8.8: bytes=32 time=19ms TTL=117\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\n\nPing statistics for 8.8.8.8:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)",
+          "supported": true,
+          "kind": "simulated"
+        },
+        {
+          "command": "ping fileserver01",
+          "output": "Ping request could not find host FILESERVER01.\nPlease check the name and try again.",
+          "supported": true,
+          "kind": "simulated"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "cloud-network-005",
+      "path": "",
+      "status": 200,
+      "milliseconds": 1736,
+      "response": {
+        "category": "AWS / Cloud Networking",
+        "difficulty": "Intermediate",
+        "issue": "The Growth engineering team says the internal ByteGeist status app at http://10.0.2.25 is unreachable from the ops jumphost. The EC2 instance i-0bytegeist123 is still visible in the console and other apps on the same VPC are fine, so they suspect networking or a security group change.",
+        "objective": "Investigate reachability layer by layer: EC2 instance state, security group rules, network path, and the application service itself. Identify which layer is actually broken and recommend a fix that matches that layer — do not blame AWS networking without evidence.",
+        "scenarioId": "cloud-network-005",
+        "ticketNumber": "INC-1005",
+        "title": "Server Is Up, App Is Down",
+        "user": {
+          "username": "mreed",
+          "name": "Marcus Reed",
+          "computer": "ops-jumphost-01",
+          "department": "Growth Engineering"
+        }
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/session",
+      "status": 201,
+      "milliseconds": 1717,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "scenarioId": "cloud-network-005",
+        "hintLevel": 1
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 3354,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 1,
+          "totalChecks": 4,
+          "completedCommands": [],
+          "pendingCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+          "latestEvidence": null
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "9739d1fb-c00a-4a25-a689-6cab2c9b0de5"
+        },
+        "message": "Let's start by confirming the EC2 instance is running and healthy. This will help us understand if the issue lies with the instance itself or elsewhere.",
+        "teachingType": "concept_hint",
+        "concept": "EC2 instance state",
+        "suggestedNextAction": "Run aws ec2 describe-instances --instance-ids i-0bytegeist123, then tell Buddy what you notice.",
+        "suggestedCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 1608,
+      "response": {
+        "output": "'invented-troubleshooting-command' is not available in this training environment.\n\nType \"help\" to view available troubleshooting commands.",
+        "supported": false,
+        "kind": "unsupported"
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 1454,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 1,
+          "totalChecks": 4,
+          "completedCommands": [],
+          "pendingCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+          "latestEvidence": null
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "67714011-b083-4998-a44e-f89744e71505"
+        },
+        "message": "The EC2 instance state tells us if the server is running and healthy. Let's confirm this first.",
+        "teachingType": "concept_hint",
+        "concept": "EC2 instance state",
+        "suggestedNextAction": "Run aws ec2 describe-instances --instance-ids i-0bytegeist123, then tell Buddy what you notice.",
+        "suggestedCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 167,
+      "response": {
+        "output": "{\n    \"Reservations\": [\n        {\n            \"Instances\": [\n                {\n                    \"InstanceId\": \"i-0bytegeist123\",\n                    \"InstanceType\": \"t3.small\",\n                    \"State\": {\n                        \"Code\": 16,\n                        \"Name\": \"running\"\n                    },\n                    \"PrivateIpAddress\": \"10.0.2.25\",\n                    \"VpcId\": \"vpc-bytegeist\",\n                    \"SubnetId\": \"subnet-app-2a\",\n                    \"SecurityGroups\": [\n                        {\n                            \"GroupName\": \"bytegeist-web\",\n                            \"GroupId\": \"sg-bytegeist-web\"\n                        }\n                    ],\n                    \"LaunchTime\": \"2026-09-18T02:41:11Z\"\n                }\n            ]\n        }\n    ]\n}",
+        "supported": true,
+        "kind": "simulated"
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 1153,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 2,
+          "totalChecks": 4,
+          "completedCommands": [
+            "aws ec2 describe-instances --instance-ids i-0bytegeist123"
+          ],
+          "pendingCommand": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+          "latestEvidence": {
+            "command": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+            "timestamp": "2026-10-11T00:10:28.442Z",
+            "kind": "simulated",
+            "supported": true,
+            "output": "{\n    \"Reservations\": [\n        {\n            \"Instances\": [\n                {\n                    \"InstanceId\": \"i-0bytegeist123\",\n                    \"InstanceType\": \"t3.small\",\n                    \"State\": {\n                        \"Code\": 16,\n                        \"Name\": \"running\"\n                    },\n                    \"PrivateIpAddress\": \"10.0.2.25\",\n                    \"VpcId\": \"vpc-bytegeist\",\n                    \"SubnetId\": \"subnet-app-2a\",\n                    \"SecurityGroups\": [\n                        {\n                            \"GroupName\": \"bytegeist-web\",\n                            \"GroupId\": \"sg-bytegeist-web\"\n                        }\n                    ],\n                    \"LaunchTime\": \"2026-09-18T02:41:11Z\"\n                }\n            ]\n        }\n    ]\n}"
+          }
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "eee327b6-e4ae-4604-9a19-74f7ba02ea7e"
+        },
+        "message": "The EC2 instance is running, which is good. Now let's check the security group rules to ensure they allow traffic on the necessary port. This will help us determine if the issue lies with the network configuration.",
+        "teachingType": "output_explanation",
+        "concept": "EC2 instance state",
+        "suggestedNextAction": "Run aws ec2 describe-security-groups --group-ids sg-bytegeist-web, then tell Buddy what you notice.",
+        "suggestedCommand": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 187,
+      "response": {
+        "output": "{\n    \"SecurityGroups\": [\n        {\n            \"GroupId\": \"sg-bytegeist-web\",\n            \"GroupName\": \"bytegeist-web\",\n            \"VpcId\": \"vpc-bytegeist\",\n            \"IpPermissions\": [\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 80,\n                    \"ToPort\": 80,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.0.0/16\",\n                            \"Description\": \"internal VPC access to bytegeist-web\"\n                        }\n                    ]\n                },\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 22,\n                    \"ToPort\": 22,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.1.0/24\",\n                            \"Description\": \"ops jumphost SSH\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+        "supported": true,
+        "kind": "simulated"
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 1092,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 3,
+          "totalChecks": 4,
+          "completedCommands": [
+            "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+            "aws ec2 describe-security-groups --group-ids sg-bytegeist-web"
+          ],
+          "pendingCommand": "curl http://10.0.2.25",
+          "latestEvidence": {
+            "output": "{\n    \"SecurityGroups\": [\n        {\n            \"GroupId\": \"sg-bytegeist-web\",\n            \"GroupName\": \"bytegeist-web\",\n            \"VpcId\": \"vpc-bytegeist\",\n            \"IpPermissions\": [\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 80,\n                    \"ToPort\": 80,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.0.0/16\",\n                            \"Description\": \"internal VPC access to bytegeist-web\"\n                        }\n                    ]\n                },\n                {\n                    \"IpProtocol\": \"tcp\",\n                    \"FromPort\": 22,\n                    \"ToPort\": 22,\n                    \"IpRanges\": [\n                        {\n                            \"CidrIp\": \"10.0.1.0/24\",\n                            \"Description\": \"ops jumphost SSH\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+            "kind": "simulated",
+            "timestamp": "2026-10-11T00:10:29.762Z",
+            "supported": true,
+            "command": "aws ec2 describe-security-groups --group-ids sg-bytegeist-web"
+          }
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "c8fec90d-b869-4b26-8de2-70db6f15227c"
+        },
+        "message": "The EC2 instance is running and the security group rules allow traffic on port 80. Now, let's check if the application service is running on the instance. This will help us determine if the issue lies with the application itself.",
+        "teachingType": "concept_hint",
+        "concept": "network path",
+        "suggestedNextAction": "Run curl http://10.0.2.25, then tell Buddy what you notice.",
+        "suggestedCommand": "curl http://10.0.2.25",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state",
+          "network path"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 168,
+      "response": {
+        "output": "curl: (7) Failed to connect to 10.0.2.25 port 80 after 3 ms: Connection refused",
+        "supported": true,
+        "kind": "simulated"
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 1050,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 4,
+          "totalChecks": 4,
+          "completedCommands": [
+            "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+            "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+            "curl http://10.0.2.25"
+          ],
+          "pendingCommand": "systemctl status bytegeist-web",
+          "latestEvidence": {
+            "output": "curl: (7) Failed to connect to 10.0.2.25 port 80 after 3 ms: Connection refused",
+            "kind": "simulated",
+            "timestamp": "2026-10-11T00:10:31.062Z",
+            "supported": true,
+            "command": "curl http://10.0.2.25"
+          }
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "d73d1aae-4068-4115-8ee2-22de56c24ad6"
+        },
+        "message": "Now that we've confirmed the EC2 instance is running and the security group rules allow traffic on port 80, let's check if the application service is running on the instance. This will help us determine if the issue lies with the application itself. Run: systemctl status bytegeist-web.",
+        "teachingType": "exact_command",
+        "concept": "application service status",
+        "suggestedNextAction": "Run systemctl status bytegeist-web, then tell Buddy what you notice.",
+        "suggestedCommand": "systemctl status bytegeist-web",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state",
+          "network path",
+          "application service status"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 172,
+      "response": {
+        "output": "○ bytegeist-web.service - ByteGeist status web app\n     Loaded: loaded (/etc/systemd/system/bytegeist-web.service; enabled; preset: enabled)\n     Active: inactive (dead) since Tue 2026-09-22 08:47:19 UTC; 46min ago\n   Duration: 6d 12h 04min\n    Process: 4110 ExecStopPost=/usr/local/bin/bytegeist-web-drain (code=exited, status=0/SUCCESS)\n   Main PID: 4102 (code=exited, status=0/SUCCESS)\n\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopping bytegeist-web.service...\nSep 22 08:47:19 web-lin-02 systemd[1]: bytegeist-web.service: Deactivated successfully.\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopped bytegeist-web.service.",
+        "supported": true,
+        "kind": "simulated"
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 949,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "buddyState": {
+          "phase": "reflect",
+          "step": 4,
+          "totalChecks": 4,
+          "completedCommands": [
+            "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+            "aws ec2 describe-security-groups --group-ids sg-bytegeist-web",
+            "curl http://10.0.2.25",
+            "systemctl status bytegeist-web"
+          ],
+          "pendingCommand": "",
+          "latestEvidence": {
+            "command": "systemctl status bytegeist-web",
+            "kind": "simulated",
+            "timestamp": "2026-10-11T00:10:32.262Z",
+            "output": "○ bytegeist-web.service - ByteGeist status web app\n     Loaded: loaded (/etc/systemd/system/bytegeist-web.service; enabled; preset: enabled)\n     Active: inactive (dead) since Tue 2026-09-22 08:47:19 UTC; 46min ago\n   Duration: 6d 12h 04min\n    Process: 4110 ExecStopPost=/usr/local/bin/bytegeist-web-drain (code=exited, status=0/SUCCESS)\n   Main PID: 4102 (code=exited, status=0/SUCCESS)\n\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopping bytegeist-web.service...\nSep 22 08:47:19 web-lin-02 systemd[1]: bytegeist-web.service: Deactivated successfully.\nSep 22 08:47:19 web-lin-02 systemd[1]: Stopped bytegeist-web.service.",
+            "supported": true
+          }
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "aac3f653-9604-4691-9a71-3389d425b839"
+        },
+        "message": "The application service is currently inactive (dead). This means nothing is listening on port 80. To fix this, you need to start the service. Let's reflect on what this means and what steps you might take next.",
+        "teachingType": "output_explanation",
+        "concept": "application service status",
+        "suggestedNextAction": "Continue investigating using one of the supported simulator commands.",
+        "suggestedCommand": "",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state",
+          "network path",
+          "application service status"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 400,
+      "milliseconds": 77,
+      "response": {
+        "error": "The selected terminal evidence is not part of this server-recorded session."
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 1283,
+      "response": {
+        "sessionId": "457e507a-6efc-410d-832f-54dc45137f0d",
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "d069e65f-fc3e-4ec0-b931-42c7614be4fe"
+        },
+        "message": "The output shows that the bytegeist-web service is currently inactive (dead). This means that the service is not running and therefore not listening on port 80. To further investigate, we need to check if there are any processes listening on port 80.",
+        "teachingType": "output_explanation",
+        "concept": "application service status",
+        "suggestedNextAction": "Check if the bytegeist-web service is listening on port 80.",
+        "suggestedCommand": "ss -tlnp",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state",
+          "network path",
+          "application service status"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/submit",
+      "status": 200,
+      "milliseconds": 2565,
+      "response": {
+        "total": 100,
+        "diagnosisScore": 50,
+        "solutionScore": 30,
+        "troubleshootingScore": 20,
+        "commandsUsed": 4,
+        "expectedDiagnosis": "The EC2 instance is running and healthy, the security group permits TCP 80 from the VPC, and 10.0.2.25 is reachable at the network layer (ping succeeds). HTTP fails with Connection refused because the bytegeist-web service on the instance is stopped — nothing is listening on port 80. The problem is the application layer, not AWS networking.",
+        "expectedSolution": "Start the bytegeist-web service on the instance (systemctl start bytegeist-web), verify it stays active and is listening on port 80, and ensure it is enabled so it starts automatically on boot. Do not modify the security group, EC2 instance state, or VPC routing — those layers are already correct.",
+        "feedback": "What you did well:\nYou correctly identified that the issue was at the application layer, not the networking layer.\n\nWhat to improve:\nYour diagnosis and resolution were accurate, but you could have provided more details on how to ensure the service starts automatically on boot.\n\nReal-world takeaway:\nAlways verify that services are configured to start automatically on boot to prevent similar issues in the future. This ensures continuous availability of your applications."
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/session",
+      "status": 201,
+      "milliseconds": 483,
+      "response": {
+        "sessionId": "4fff2c4f-5331-4a8a-adf7-c868be24c331",
+        "scenarioId": "cloud-network-005",
+        "hintLevel": 1
+      }
+    },
+    {
+      "id": "cloud-network-005",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 949,
+      "response": {
+        "sessionId": "4fff2c4f-5331-4a8a-adf7-c868be24c331",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 1,
+          "totalChecks": 4,
+          "completedCommands": [],
+          "pendingCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+          "latestEvidence": null
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "8210ae0b-b7aa-4346-bec6-52c6b60f4320"
+        },
+        "message": "Let's start by confirming the EC2 instance is running and healthy. This will help us rule out any issues with the instance itself.",
+        "teachingType": "concept_hint",
+        "concept": "EC2 instance state",
+        "suggestedNextAction": "Run aws ec2 describe-instances --instance-ids i-0bytegeist123, then tell Buddy what you notice.",
+        "suggestedCommand": "aws ec2 describe-instances --instance-ids i-0bytegeist123",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "EC2 instance state"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "",
+      "status": 200,
+      "milliseconds": 405,
+      "response": {
+        "category": "Windows / Networking",
+        "difficulty": "Beginner",
+        "issue": "Sarah can browse the internet, but she cannot access FILESERVER01 by hostname. Other employees can access FILESERVER01 normally.",
+        "objective": "Investigate the workstation, identify the root cause, and recommend a fix.",
+        "scenarioId": "dns-001",
+        "ticketNumber": "INC-1001",
+        "title": "The Missing File Server",
+        "user": {
+          "username": "sarah",
+          "name": "Sarah Miller",
+          "department": "Accounting",
+          "computer": "ACCT-PC-04"
+        }
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/session",
+      "status": 201,
+      "milliseconds": 141,
+      "response": {
+        "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+        "scenarioId": "dns-001",
+        "hintLevel": 1
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 896,
+      "response": {
+        "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 1,
+          "totalChecks": 4,
+          "completedCommands": [],
+          "pendingCommand": "ping 8.8.8.8",
+          "latestEvidence": null
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "da574fcf-b88b-4222-a279-b823740c0f58"
+        },
+        "message": "Let's start by checking your internet connection. This will help us determine if the issue is related to your network setup.",
+        "teachingType": "concept_hint",
+        "concept": "network connectivity",
+        "suggestedNextAction": "Run ping 8.8.8.8, then tell Buddy what you notice.",
+        "suggestedCommand": "ping 8.8.8.8",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "network connectivity"
+        ],
+        "misconceptionsDetected": []
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 127,
+      "response": {
+        "output": "'invented-troubleshooting-command' is not available in this training environment.\n\nType \"help\" to view available troubleshooting commands.",
+        "supported": false,
+        "kind": "unsupported"
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 832,
+      "response": {
+        "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 1,
+          "totalChecks": 4,
+          "completedCommands": [],
+          "pendingCommand": "ping 8.8.8.8",
+          "latestEvidence": null
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "3ae53aee-5753-4279-8fcb-7e306f690e05"
+        },
+        "message": "Your command wasn't supported, which means we can't use it to check anything. Let's try a supported command instead. This will help us see if your internet connection is working.",
+        "teachingType": "misconception_correction",
+        "concept": "network connectivity",
+        "suggestedNextAction": "Run ping 8.8.8.8, then tell Buddy what you notice.",
+        "suggestedCommand": "ping 8.8.8.8",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "Unsupported command",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "network connectivity"
+        ],
+        "misconceptionsDetected": [
+          "Unsupported command"
+        ]
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 128,
+      "response": {
+        "output": "Pinging 8.8.8.8 with 32 bytes of data:\n\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\nReply from 8.8.8.8: bytes=32 time=17ms TTL=117\nReply from 8.8.8.8: bytes=32 time=19ms TTL=117\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\n\nPing statistics for 8.8.8.8:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)",
+        "supported": true,
+        "kind": "simulated"
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/coach",
+      "status": 200,
+      "milliseconds": 1355,
+      "response": {
+        "sessionId": "28ecc81b-120e-4a8f-88fb-5641fbe9ae9b",
+        "buddyState": {
+          "phase": "investigate",
+          "step": 2,
+          "totalChecks": 4,
+          "completedCommands": [
+            "ping 8.8.8.8"
+          ],
+          "pendingCommand": "ping fileserver01",
+          "latestEvidence": {
+            "timestamp": "2026-10-11T00:10:41.121Z",
+            "command": "ping 8.8.8.8",
+            "kind": "simulated",
+            "output": "Pinging 8.8.8.8 with 32 bytes of data:\n\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\nReply from 8.8.8.8: bytes=32 time=17ms TTL=117\nReply from 8.8.8.8: bytes=32 time=19ms TTL=117\nReply from 8.8.8.8: bytes=32 time=18ms TTL=117\n\nPing statistics for 8.8.8.8:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)",
+            "supported": true
+          }
+        },
+        "model": {
+          "provider": "Amazon Bedrock",
+          "modelId": "amazon.nova-micro-v1:0",
+          "requestId": "27b5c623-2bcb-401c-90e8-4cf1f60f1511"
+        },
+        "message": "Great! You've confirmed your internet connection is working. Now let's see if your computer can resolve the hostname 'fileserver01'. This will help us understand if there's a DNS issue.",
+        "teachingType": "output_explanation",
+        "concept": "network connectivity",
+        "suggestedNextAction": "Run ping fileserver01, then tell Buddy what you notice.",
+        "suggestedCommand": "ping fileserver01",
+        "learnerUnderstandsConcept": false,
+        "misconceptionDetected": "Unsupported command",
+        "hintLevel": 1,
+        "conceptsDemonstrated": [],
+        "conceptsNeedingHelp": [
+          "network connectivity"
+        ],
+        "misconceptionsDetected": [
+          "Unsupported command"
+        ]
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/command",
+      "status": 200,
+      "milliseconds": 104,
+      "response": {
+        "output": "Ping request could not find host FILESERVER01.\nPlease check the name and try again.",
+        "supported": true,
+        "kind": "simulated"
+      }
+    },
+    {
+      "id": "dns-001",
+      "path": "/coach",
+      "status": 500,
+      "milliseconds": 753,
+      "response": {
+        "error": "The AI coach is temporarily unavailable."
+      }
+    }
+  ],
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: {\"error\":\"The AI coach is temporarily unavailable.\"}\n\n500 !== 200\n\n    at call (file:///D:/Repos/bytegeist-support-lab/backend/coach-scenario/live-buddy-check.mjs:16:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async guide (file:///D:/Repos/bytegeist-support-lab/backend/coach-scenario/live-buddy-check.mjs:30:20)\n    at async file:///D:/Repos/bytegeist-support-lab/backend/coach-scenario/live-buddy-check.mjs:48:18",
+  "finishedAt": "2026-10-11T00:10:45.650Z"
+}

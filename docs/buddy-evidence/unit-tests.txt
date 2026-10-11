@@ -1,0 +1,98 @@
+
+> coach-scenario@1.0.0 test
+> node --test buddy.test.mjs
+
+TAP version 13
+# CoachScenario error: Error: Bedrock returned an incomplete guided explanation.
+#     at getToolResult (file:///D:/Repos/bytegeist-support-lab/backend/coach-scenario/index.mjs:491:13)
+#     at Object.handler (file:///D:/Repos/bytegeist-support-lab/backend/coach-scenario/index.mjs:959:15)
+#     at async TestContext.<anonymous> (file:///D:/Repos/bytegeist-support-lab/backend/coach-scenario/buddy.test.mjs:101:17)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: cloud-network-005: one valid check at a time, then reflection
+ok 1 - cloud-network-005: one valid check at a time, then reflection
+  ---
+  duration_ms: 2.1002
+  type: 'test'
+  ...
+# Subtest: dns-001: one valid check at a time, then reflection
+ok 2 - dns-001: one valid check at a time, then reflection
+  ---
+  duration_ms: 0.2402
+  type: 'test'
+  ...
+# Subtest: fileshare-002: one valid check at a time, then reflection
+ok 3 - fileshare-002: one valid check at a time, then reflection
+  ---
+  duration_ms: 0.2036
+  type: 'test'
+  ...
+# Subtest: linux-004: one valid check at a time, then reflection
+ok 4 - linux-004: one valid check at a time, then reflection
+  ---
+  duration_ms: 0.1418
+  type: 'test'
+  ...
+# Subtest: s3-003: one valid check at a time, then reflection
+ok 5 - s3-003: one valid check at a time, then reflection
+  ---
+  duration_ms: 0.139
+  type: 'test'
+  ...
+# Subtest: help, unsupported attempts and repeats never inflate progress
+ok 6 - help, unsupported attempts and repeats never inflate progress
+  ---
+  duration_ms: 0.1741
+  type: 'test'
+  ...
+# Subtest: actual handler grounds command, persists Buddy state and identifies model response
+ok 7 - actual handler grounds command, persists Buddy state and identifies model response
+  ---
+  duration_ms: 2.9367
+  type: 'test'
+  ...
+# Subtest: expired or mismatched sessions rejected before model invocation
+ok 8 - expired or mismatched sessions rejected before model invocation
+  ---
+  duration_ms: 0.278
+  type: 'test'
+  ...
+# Subtest: fabricated selected output rejected before invoking model
+ok 9 - fabricated selected output rejected before invoking model
+  ---
+  duration_ms: 0.4662
+  type: 'test'
+  ...
+# Subtest: invalid model response does not overwrite learner state
+ok 10 - invalid model response does not overwrite learner state
+  ---
+  duration_ms: 1.4302
+  type: 'test'
+  ...
+# Subtest: one missing-field repair uses a real second invocation before persisting
+ok 11 - one missing-field repair uses a real second invocation before persisting
+  ---
+  duration_ms: 0.4825
+  type: 'test'
+  ...
+# Subtest: legacy coaching action remains available
+ok 12 - legacy coaching action remains available
+  ---
+  duration_ms: 0.5878
+  type: 'test'
+  ...
+# Subtest: legacy hints still work when the unused model message is absent
+ok 13 - legacy hints still work when the unused model message is absent
+  ---
+  duration_ms: 0.4451
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.2798
