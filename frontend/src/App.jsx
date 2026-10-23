@@ -628,7 +628,7 @@ function App() {
 
   /* --------------------------------- HEADER */
   const AppHeader = () => (
-    <header className="app-header industrial-frame">
+    <header className="app-header">
       <a className="skip-link" href="#main">Skip to main content</a>
       <div className="app-header-inner">
         <div className="brand">
@@ -642,7 +642,7 @@ function App() {
             </div>
           </div>
         </div>
-        <a className="portfolio-link" href="https://casko.dev/#projects">← CASKO.DEV / PROJECTS</a><div className="header-status">
+        <div className="header-status">
           <div className="status-online">
             <span className="dot" />
             Lab Environment Online
@@ -661,7 +661,7 @@ function App() {
         <AppHeader />
         <main className="app-main" id="main" tabIndex={-1}>
           <section
-            className="ops-header industrial-frame ops-header--banner"
+            className="ops-header ops-header--banner"
             style={{ backgroundImage: `url(${heroBannerUrl})` }}
           >
             <div className="ops-header-main">
@@ -719,7 +719,7 @@ function App() {
             <div className="scenario-grid">
               {availableScenarios.map((scenario) => (
                 <article
-                  className="scenario-card industrial-frame"
+                  className="scenario-card"
                   data-cat={scenario.category}
                   key={scenario.scenarioId}
                 >
@@ -812,7 +812,7 @@ function App() {
           </button>
 
           <div className="results-wrap">
-            <section className="card industrial-frame">
+            <section className="card">
               <div className="results-hero">
                 <div>
                   <p className="eyebrow">
@@ -1077,7 +1077,7 @@ function App() {
         </p>
 
         {/* -------- Incident summary -------- */}
-        <section className="card industrial-frame incident-banner">
+        <section className="card incident-banner">
           <div className="incident-summary">
             <div className="incident-main">
               <div className="incident-heading">
@@ -1150,7 +1150,7 @@ function App() {
         {/* -------- Workspace: terminal + coach -------- */}
         <div className="workspace">
           {/* Terminal */}
-          <section className="card industrial-frame terminal-panel">
+          <section className="card terminal-panel">
             <div className="card-header terminal-header">
               <div className="card-title">
                 <div className="icon-chip blue">
@@ -1285,7 +1285,7 @@ function App() {
           </section>
 
           {/* Coach */}
-          <section className="card industrial-frame coach-panel">
+          <section className="card coach-panel">
             <div className="coach-header">
               <div className="coach-header-left">
                 <span className="tutor-badge">
@@ -1572,7 +1572,7 @@ function App() {
         </div>
 
         {/* -------- Diagnose + resolve -------- */}
-        <section className="card industrial-frame diagnose-card">
+        <section className="card diagnose-card">
           <div className="card-header">
             <div className="card-title">
               <div className="icon-chip blue">
