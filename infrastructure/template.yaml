@@ -49,7 +49,19 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       StageName: $default
-
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      RouteSettings:
+        "POST /scenarios/{id}/coach":
+          ThrottlingBurstLimit: 4
+          ThrottlingRateLimit: 2
+        "POST /scenarios/{id}/submit":
+          ThrottlingBurstLimit: 6
+          ThrottlingRateLimit: 2
+        "POST /scenarios/{id}/session":
+          ThrottlingBurstLimit: 6
+          ThrottlingRateLimit: 2
       CorsConfiguration:
         AllowOrigins:
           - "*"

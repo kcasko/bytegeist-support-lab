@@ -28,8 +28,8 @@ const scenarios=readdirSync(new URL('../../infrastructure/seed/',import.meta.url
 for(const Item of scenarios) await db.send(new PutCommand({TableName:process.env.SCENARIO_TABLE,Item}));
 const {handler:start}=await import('../start-session/index.mjs');
 const {handler:run}=await import('../run-command/index.mjs');
-const {createHandler}=await import('./index.mjs');
-const {createHandler:createCoach}=await import('../coach-scenario/index.mjs');
+const {createHandler,reserveDaily:reserveSubmit}=await import('./index.mjs');
+const {createHandler:createCoach,reserveDaily:reserveCoach}=await import('../coach-scenario/index.mjs');
 let modelCalls=0;
 const model={send:async()=>{modelCalls++;return {output:{message:{content:[{text:'Local integration mock feedback'}]}}};}};
 const grade=createHandler({db,model});
@@ -84,5 +84,40 @@ for(const s of scenarios){
  assert.equal(stored.submission.result.total,100);assert.ok(stored.submittedAt);assert.equal(stored.commandHistory.length,s.recommendedCommands.length);
  results.push({test:s.scenarioId+' genuine concurrent submissions',total:r.body.total,troubleshooting:r.body.troubleshootingScore,committed:true,modelCalls:modelCalls-n});
 }
+// Actual DynamoDB conditional admission checks, with local-only counters.
+const day = new Date().toISOString().slice(0,10);
+const quotaKey = kind => ({sessionId:'quota#'+kind+'#'+day});
+const setQuota=async(kind,requestCount)=>db.send(new PutCommand({TableName:process.env.SESSION_TABLE,Item:{...quotaKey(kind),requestCount,expiresAt:Math.floor(Date.now()/1000)+86400}}));
+for(const [reserve,kind] of [[reserveSubmit,'test-submit'],[reserveCoach,'test-coach']]){
+ const admitted=await Promise.all(Array.from({length:12},()=>reserve(db,process.env.SESSION_TABLE,kind,3)));
+ assert.equal(admitted.filter(Boolean).length,3);
+ const item=(await db.send(new GetCommand({TableName:process.env.SESSION_TABLE,Key:quotaKey(kind),ConsistentRead:true}))).Item;
+ assert.equal(item.requestCount,3);
+ assert.equal(item.scenarioId,undefined);
+ assert.equal(await reserve(db,process.env.SESSION_TABLE,kind,3),false);
+}
+const setSessionCount=async(sessionId,coachRequestCount)=>{
+ const item=(await db.send(new GetCommand({TableName:process.env.SESSION_TABLE,Key:{sessionId},ConsistentRead:true}))).Item;
+ await db.send(new PutCommand({TableName:process.env.SESSION_TABLE,Item:{...item,coachRequestCount}}));
+};
+const lastSlot=await fresh(dns);await setSessionCount(lastSlot,29);
+const beforeCoachCalls=coachCalls;
+const parallel=await Promise.all([1,2].map(()=>call(coach,dns.scenarioId,{sessionId:lastSlot,action:'ask',message:'test'})));
+assert.deepEqual(parallel.map(r=>r.status).sort(),[429,500]); // admitted stub intentionally throws
+assert.equal(coachCalls-beforeCoachCalls,1);
+assert.equal((await call(coach,dns.scenarioId,{sessionId:lastSlot,action:'ask'})).status,429);
+await setQuota('coach',150);
+const cappedSession=await fresh(dns);
+const beforeGlobalCoach=coachCalls;
+assert.equal((await call(coach,dns.scenarioId,{sessionId:cappedSession,action:'ask'})).status,429);
+assert.equal(coachCalls,beforeGlobalCoach);
+await setQuota('submit',100);
+const beforeFeedback=modelCalls;
+const cappedGrade=await call(grade,dns.scenarioId,{sessionId:cappedSession,...correct});
+assert.equal(cappedGrade.status,200);assert.equal(cappedGrade.body.total,80);
+assert.equal(modelCalls,beforeFeedback);
+assert.deepEqual((await call(grade,dns.scenarioId,{sessionId:cappedSession,...correct})).body,cappedGrade.body);
+assert.equal(modelCalls,beforeFeedback);
+results.push({test:'atomic quota limits',concurrentDailyReservations:12,admittedAtLimit3:3,sessionFinalSlotAdmitted:1,sessionLimitRejected:true,dailyCoachLimitRejected:true,gradeSurvivesDailyFeedbackLimit:true,extraModelCallsAtDailyLimit:0});
 console.log(JSON.stringify({mode:'actual start/command/submit/coach handlers, DynamoDB Local HTTP API, stub Bedrock only',passed:true,results},null,2));
 client.destroy();

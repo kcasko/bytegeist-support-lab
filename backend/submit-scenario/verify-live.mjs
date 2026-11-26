@@ -1,4 +1,4 @@
-﻿// Bounded, opt-in verification against the owner's deployed Support Lab.
+// Bounded, opt-in verification against the owner's deployed Support Lab.
 // Creates disposable fictional training sessions; may invoke Bedrock.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -10,6 +10,7 @@ const dns=seeds.find(s=>s.scenarioId==='dns-001');
 const correct=s=>({diagnosis:s.expectedDiagnosis,solution:s.expectedSolution});
 let requests=0;
 const call=async(s,path,body,status)=>{
+ await new Promise(r=>setTimeout(r,600)); // respect the deployed route throttle
  const r=await fetch(api+'/scenarios/'+s.scenarioId+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
  requests++;
  const j=await r.json();

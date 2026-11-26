@@ -17,6 +17,7 @@ const dynamodb = DynamoDBDocumentClient.from(client);
 
 const bedrock = new BedrockRuntimeClient({
   region: process.env.AWS_REGION,
+  maxAttempts: 1,
 });
 
 const scenarioTable = process.env.SCENARIO_TABLE;
@@ -25,6 +26,30 @@ const sessionTable = process.env.SESSION_TABLE;
 const modelId = "amazon.nova-micro-v1:0";
 
 const tutorToolName = "deliver_tutoring_response";
+const COACH_SESSION_LIMIT = 30;
+const COACH_DAILY_LIMIT = 150;
+
+// Each function package is independently deployed by SAM. UTC-day admission
+// counters share the existing TTL table, but cannot act as learner sessions.
+export async function reserveDaily(db, table, kind, limit, now = Date.now()) {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const expiresAt = Math.floor(Date.parse(day + "T00:00:00Z") / 1000) + 172800;
+  try {
+    await db.send(new UpdateCommand({
+      TableName: table,
+      Key: { sessionId: "quota#" + kind + "#" + day },
+      UpdateExpression: "SET expiresAt = :expiry ADD #count :one",
+      ConditionExpression: "attribute_not_exists(#count) OR #count < :limit",
+      ExpressionAttributeNames: { "#count": "requestCount" },
+      ExpressionAttributeValues: { ":expiry": expiresAt, ":one": 1, ":limit": limit },
+    }));
+    return true;
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") return false;
+    throw error;
+  }
+}
+
 
 function clampHintLevel(value) {
   const number = Number(value);
@@ -932,7 +957,34 @@ ${message || "No additional message."}
         additionalModelRequestFields: { inferenceConfig: { topK: 1 } },
       });
 
-    let bedrockResponse = await model.send(command);
+    // Reserve capacity atomically BEFORE any model call. Count attempted
+    // requests (including failures) so parallel requests cannot evade the cap.
+    const legacyCount = Math.ceil((session.coachHistory?.length ?? 0) / 2);
+    if ((session.coachRequestCount ?? legacyCount) >= COACH_SESSION_LIMIT) {
+      return response(429, { error: "This incident has reached its AI coaching limit. You can still use the terminal and submit your resolution." });
+    }
+    try {
+      await db.send(new UpdateCommand({
+        TableName: sessionTable,
+        Key: { sessionId },
+        UpdateExpression: "SET coachRequestCount = if_not_exists(coachRequestCount, :legacy) + :one",
+        ConditionExpression: "attribute_exists(sessionId) AND scenarioId = :scenarioId AND expiresAt > :now AND attribute_not_exists(submittedAt) AND (attribute_not_exists(coachRequestCount) OR coachRequestCount < :limit)",
+        ExpressionAttributeValues: {
+          ":legacy": legacyCount, ":one": 1, ":limit": COACH_SESSION_LIMIT,
+          ":scenarioId": scenarioId, ":now": Math.floor(Date.now() / 1000),
+        },
+      }));
+    } catch (error) {
+      if (error.name !== "ConditionalCheckFailedException") throw error;
+      return response(429, { error: "Coaching capacity for this session is unavailable. You can continue troubleshooting or submit your resolution." });
+    }
+    if (!(await reserveDaily(db, sessionTable, "coach", COACH_DAILY_LIMIT))) {
+      return response(429, { error: "The lab has reached today's AI coaching capacity. Terminal commands and grading still work. Try coaching tomorrow (UTC)." });
+    }
+    // Both the initial call and its one explicit repair share an 8-second
+    // deadline, and SDK retries are disabled.
+    const modelDeadline = AbortSignal.timeout(8000);
+    let bedrockResponse = await model.send(command, { abortSignal: modelDeadline });
     let tutor;
     // Hints use the existing code-owned ladder; check actions use the
     // assessment fields. Their raw model message is not displayed.
@@ -958,7 +1010,7 @@ ${message || "No additional message."}
               : "Invalid tutoring object. Call deliver_tutoring_response again with ALL required fields. message MUST contain the actual complete teaching text, and learnerUnderstandsConcept MUST be a JSON boolean." }],
           } }],
         }],
-      }));
+      }), { abortSignal: modelDeadline });
       tutor = getToolResult(bedrockResponse, requireMessage, Boolean(buddyState));
     }
 

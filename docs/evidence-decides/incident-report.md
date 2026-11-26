@@ -60,3 +60,7 @@ For the integration, start AWS DynamoDB Local with Java 17+ in memory, using a f
 ## Limits and remaining risks
 
 This is evidence integrity for a practice application, not exam proctoring or user authentication. Learners can still read the educational feedback, learn the answers, and retry with a new session; keyword-based diagnosis and resolution scoring remain unchanged. Rate limiting and overall coach-history growth are separate review findings. A coaching request already in progress at submission may still incur its model call, although it cannot mutate the closed session. No claim is made that all possible abuse or cost risks are solved. Old cached frontend bundles lack the required session ID and must be refreshed after a coordinated deployment. The live tests verify the exercised application paths under deployed IAM permissions; they do not establish exhaustive IAM correctness, measured cloud latency or actual AWS savings.
+
+## Follow-up hardening
+
+After the official follow-up review, we separately deployed [bounded AI usage and request throttling](cost-guardrails.md). The 40-test suite and local contention checks passed, and a bounded live smoke confirmed normal coaching, grading and quota persistence. The new controls limit demand; they are not authentication or a hard dollar budget.

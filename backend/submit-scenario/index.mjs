@@ -20,6 +20,29 @@ const bedrock = new BedrockRuntimeClient({
 
 const tableName = process.env.SCENARIO_TABLE;
 const modelId = "amazon.nova-micro-v1:0";
+const SUBMIT_DAILY_LIMIT = 100;
+
+// Each function package is independently deployed by SAM. UTC-day admission
+// counters share the existing TTL table, but cannot act as learner sessions.
+export async function reserveDaily(db, table, kind, limit, now = Date.now()) {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const expiresAt = Math.floor(Date.parse(day + "T00:00:00Z") / 1000) + 172800;
+  try {
+    await db.send(new UpdateCommand({
+      TableName: table,
+      Key: { sessionId: "quota#" + kind + "#" + day },
+      UpdateExpression: "SET expiresAt = :expiry ADD #count :one",
+      ConditionExpression: "attribute_not_exists(#count) OR #count < :limit",
+      ExpressionAttributeNames: { "#count": "requestCount" },
+      ExpressionAttributeValues: { ":expiry": expiresAt, ":one": 1, ":limit": limit },
+    }));
+    return true;
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") return false;
+    throw error;
+  }
+}
+
 
 function normalize(value) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
@@ -405,6 +428,10 @@ export function createHandler({
       }
 
       try {
+        // Admission failure must never invalidate a committed grade.
+        if (!(await reserveDaily(db, sessionTable, "submit", SUBMIT_DAILY_LIMIT, clock()))) {
+          return response(200, grade);
+        }
         const feedback = await generateFeedback({
           model, scenario, diagnosis, solution, commandHistory, scores,
         });

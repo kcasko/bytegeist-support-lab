@@ -1,0 +1,14 @@
+{
+  "verifiedAt": "2026-11-26T15:28:50.134Z",
+  "mode": "bounded live AWS smoke with read-only verification of counters; no load test",
+  "passed": true,
+  "requests": 9,
+  "score": 100,
+  "troubleshooting": 20,
+  "feedbackAvailable": true,
+  "coachRequestCount": 1,
+  "identicalReplay": true,
+  "closedCoachRejected": true,
+  "dailyCoachCounterAdvanced": true,
+  "dailySubmitCounterAdvanced": true
+}

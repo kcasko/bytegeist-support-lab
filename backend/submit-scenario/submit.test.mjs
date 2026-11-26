@@ -12,7 +12,7 @@ const now = 1800000000000;
 const recorded = (scenario, command) => ({ command, output: scenario.commands[command] ?? 'recorded output', supported: true, kind: 'simulated' });
 const conditionalFailure = () => Object.assign(new Error('conditional write rejected'), {name:'ConditionalCheckFailedException'});
 
-function fixture({scenario=dns, sessionOverrides={}, missing=false, modelFails=false, feedbackWriteFails=false, beforeCommit, commitFails=false}={}) {
+function fixture({scenario=dns, sessionOverrides={}, missing=false, modelFails=false, feedbackWriteFails=false, beforeCommit, commitFails=false, quotaFull=false, quotaUnavailable=false}={}) {
   let session = missing ? undefined : {
     sessionId:'test-session', scenarioId:scenario.scenarioId, expiresAt:now/1000+3600,
     commandHistory:[], ...sessionOverrides,
@@ -33,6 +33,12 @@ function fixture({scenario=dns, sessionOverrides={}, missing=false, modelFails=f
     assert.equal(command.constructor.name,'UpdateCommand');
     assert.equal(input.TableName,'sessions');
     const values=input.ExpressionAttributeValues;
+    if (input.Key.sessionId.startsWith("quota#submit#")) {
+      assert.equal(calls.commits,1,'quota must follow durable grade');
+      if(quotaUnavailable) throw new Error('quota store unavailable');
+      if(quotaFull) throw conditionalFailure();
+      return {};
+    }
     if (input.UpdateExpression.startsWith('SET submittedAt')) {
       if (beforeCommit) beforeCommit(session);
       if (commitFails) throw new Error('database unavailable');
@@ -164,4 +170,17 @@ test('wrong answers are graded zero only after valid session commit',async()=>{
   const f=fixture();const r=await f.call({diagnosis:'not sure',solution:'not sure'});
   assert.equal(r.data.total,0);assert.equal(f.calls.commits,1);
   assert.equal(r.data.expectedDiagnosis,dns.expectedDiagnosis);
+});
+
+test('daily feedback quota exhausted preserves grade and avoids model calls',async()=>{
+  const f=fixture({quotaFull:true});const r=await f.call();
+  assert.equal(r.statusCode,200);assert.equal(r.data.total,80);
+  assert.equal(f.calls.commits,1);assert.equal(f.calls.model.length,0);
+  assert.match(r.data.feedback,/temporarily unavailable/);
+  assert.deepEqual((await f.call()).data,r.data);
+});
+test('daily quota database failure fails closed for feedback, not grading',async()=>{
+  const f=fixture({quotaUnavailable:true});const r=await f.call();
+  assert.equal(r.statusCode,200);assert.equal(f.calls.commits,1);
+  assert.equal(f.calls.model.length,0);assert.deepEqual((await f.call()).data,r.data);
 });

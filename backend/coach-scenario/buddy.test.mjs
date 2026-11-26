@@ -39,14 +39,24 @@ test('help, unsupported attempts and repeats never inflate progress', () => {
   assert.equal(planBuddy(scenario, { commandHistory: [] }).completedCommands.length, 0);
 });
 
-function fixture({ action = 'guide', sessionOverrides = {}, tutorOverrides = {}, tutorSequence = [] } = {}) {
+function fixture({ action = 'guide', sessionOverrides = {}, tutorOverrides = {}, tutorSequence = [], dailyFull = false, quotaUnavailable = false } = {}) {
   const scenario = seeds.find((item) => item.scenarioId === 'dns-001');
   const session = { sessionId: 'test-session', scenarioId: scenario.scenarioId,
     expiresAt: Math.floor(Date.now() / 1000) + 3600, commandHistory: [], ...sessionOverrides };
-  const writes = [], invocations = [];
+  const writes = [], reservations = [], invocations = [];
   const handler = createHandler({
     db: { send: async (command) => {
-      if (command.constructor.name === 'UpdateCommand') { writes.push(command.input); return {}; }
+      if (command.constructor.name === 'UpdateCommand') {
+        if (command.input.UpdateExpression.startsWith('SET coachRequestCount') || command.input.Key.sessionId.startsWith('quota#coach#')) {
+          reservations.push(command.input);
+          if(command.input.Key.sessionId.startsWith('quota#coach#')) {
+            if(quotaUnavailable) throw new Error('quota store unavailable');
+            if(dailyFull) throw Object.assign(new Error('daily limit'),{name:'ConditionalCheckFailedException'});
+          }
+        }
+        else writes.push(command.input);
+        return {};
+      }
       return { Item: command.input.Key.scenarioId ? scenario : session };
     } },
     model: { send: async (command) => {
@@ -64,7 +74,7 @@ function fixture({ action = 'guide', sessionOverrides = {}, tutorOverrides = {},
     } },
   });
   const event = { pathParameters: { id: scenario.scenarioId }, body: JSON.stringify({ sessionId: session.sessionId, action }) };
-  return { handler, event, writes, invocations, session };
+  return { handler, event, writes, reservations, invocations, session };
 }
 
 test('actual handler grounds command, persists Buddy state and identifies model response', async () => {
@@ -135,5 +145,19 @@ test('closed or missing-expiry session is rejected before coaching', async () =>
     assert.equal((await f.handler(f.event)).statusCode, status);
     assert.equal(f.invocations.length, 0);
     assert.equal(f.writes.length, 0);
+  }
+});
+
+test('session cap and legacy history cap block coaching before model calls',async()=>{
+  for(const sessionOverrides of [{coachRequestCount:30},{coachHistory:Array.from({length:60},()=>({role:'user',message:'old'}))}]){
+    const f=fixture({sessionOverrides}); assert.equal((await f.handler(f.event)).statusCode,429);
+    assert.equal(f.invocations.length,0);assert.equal(f.reservations.length,0);
+  }
+});
+test('daily coaching cap or unavailable quota store prevents all model calls',async()=>{
+  for(const [flags,status] of [[{dailyFull:true},429],[{quotaUnavailable:true},500]]){
+    const f=fixture(flags);assert.equal((await f.handler(f.event)).statusCode,status);
+    assert.equal(f.invocations.length,0);assert.equal(f.writes.length,0);
+    assert.equal(f.reservations.length,2);
   }
 });
