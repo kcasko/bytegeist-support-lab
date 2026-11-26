@@ -36,7 +36,7 @@ Testing caught a ZIP-path mistake, omitted model fields, and Nova tool-output ge
 
 ## Scope and remaining limits
 
-No participant usability study, load test, or exhaustive accessibility/security audit was performed. The existing grading endpoint accepts browser-supplied command claims, so grades are practice feedback rather than tamper-proof assessment. Buddy progress is derived separately from the server transcript. Legacy final coaching can discuss real-world follow-up checks beyond the simulator. Some curated hint text remains oriented toward the initial concept even after later checks are collected.
+No participant usability study, load test, or exhaustive accessibility/security audit was performed. At the time of the original Buddy review, the grading endpoint accepted browser-supplied command claims. The November 2026 [Troubleshootception remediation](../evidence-decides/incident-report.md) replaced those claims with server-recorded evidence. Grades remain practice feedback rather than a proctored assessment. Buddy progress is derived separately from the server transcript. Legacy final coaching can discuss real-world follow-up checks beyond the simulator. Some curated hint text remains oriented toward the initial concept even after later checks are collected.
 
 The Builder Center article remains a local draft requiring Keith approval. Builder profile completeness and prize eligibility were not verified.
 

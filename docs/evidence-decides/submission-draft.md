@@ -1,29 +1,64 @@
-# AI Teaches. Code Grades. Evidence Decides.
+# Troubleshootception: The Troubleshooting Lab That Needed Troubleshooting
 
-*An incident report on the IT training platform that needed its own troubleshooting lesson.*
+*AI teaches. Code grades. Evidence decides.*
 
-I built ByteGeist Support Lab to teach aspiring IT professionals the difference between guessing and troubleshooting. Learners investigate simulated support tickets, collect evidence in a terminal, diagnose the issue, and propose a fix. Amazon Bedrock provides coaching, while deterministic code assigns the grade.
+**Incident #0001**
 
-My rule was simple: **AI teaches. Code grades.**
+- Reported issue: Suspiciously perfect grades.
+- Assigned technician: Me.
+- Suspected root cause: Also me.
 
-Then I used the official AWS Agent Toolkit Well-Architected Review skill in Claude Code to inspect my own architecture. It surfaced a trust-boundary problem: my grading function was accepting the browser's description of the investigation instead of verifying the command history already stored on the server.
+I built ByteGeist Support Lab because I wanted aspiring IT professionals like myself to have somewhere safe to practice troubleshooting. The lab gives learners five simulated IT incidents, a terminal, and an AI troubleshooting buddy powered by Amazon Bedrock. The buddy teaches; deterministic code grades the diagnosis, resolution, and investigation.
 
-I treated it like an incident in my own lab. First, I reproduced the issue using the original Lambda code and a fictional DNS ticket. With correct written answers but no troubleshooting evidence, the learner earned 80/100. When the browser supplied unverified command claims, that became 100/100. No investigation had actually been recorded.
+Then AWS challenged me to troubleshoot the troubleshooting application.
 
-The problem was not the model. It was the architecture.
+Welcome to Troubleshootception.
 
-I kept the existing AWS serverless stack and made DynamoDB's session history the source of truth. The grading Lambda now verifies the session, counts only supported commands recorded on the server, and commits the deterministic grade using a conditional write before requesting optional Bedrock feedback. A retry can recover the committed grade without invoking the model again.
+## The perfect score that shouldn't exist
 
-I repeated the tests using the actual application handlers and DynamoDB Local. The fabricated browser evidence earned zero troubleshooting points. Missing and nonexistent sessions were rejected before any model invocation. All five legitimate investigations still scored 100/100. Concurrent duplicate submissions produced a single committed grade and a single application-level coaching invocation.
+For the challenge, I ran the official AWS Agent Toolkit \`aws-well-architected-review\` skill in Claude Code. The review evaluated 57 questions using a freshly validated framework inventory. One high-risk finding stood out: the scoring Lambda trusted command claims from the browser instead of verifying the server's own session history (SEC11, SEC07 and REL04).
 
-The verification included 36 unit and regression tests, local DynamoDB integration, and frontend build and lint checks. The local tests used a stub for Bedrock, so the results demonstrate application behavior and database conditions, not live cloud latency or measured AWS cost savings.
+I had previously acknowledged the limitations of client-side grading evidence, but the review connected that weakness to security and reliability and gave me a concrete remediation target.
 
-This is still a practice lab, not a proctored exam. The change does not prevent learners from learning answers and trying again. It ensures the troubleshooting component rewards recorded evidence, not unsupported claims.
+I reproduced the issue against the original Lambda handler using local SDK stubs. Correct written answers without investigation earned 80/100. With unverified browser claims, the same answers earned 100/100. The handler never read a server session.
 
-Support Lab teaches its learners to gather evidence, verify it, and only then reach a conclusion. The AWS Well-Architected Review reminded me to apply exactly the same discipline to my own software.
+Apparently, "trust me, bro" isn't an architectural best practice.
+
+## Stop letting the browser grade its own homework
+
+The existing architecture already had what I needed: API Gateway, Lambda, DynamoDB session records and Amazon Bedrock. I did not need another database or another AI model.
+
+The browser now sends a session identifier and the learner's written answers. Lambda validates the matching, unexpired DynamoDB session and awards troubleshooting credit only for supported simulated commands recorded on the server. A conditional write commits one deterministic grade against the verified evidence before optional Bedrock feedback runs. Identical retries recover the stored grade; conflicting submissions are rejected.
+
+If Bedrock fails, the committed grade survives. The submit Lambda's new permissions are limited to reading and updating the existing session table.
+
+## The receipts
+
+| Test | Before | After |
+| --- | --- | --- |
+| Correct answers plus unverified browser claims | 100/100; 20 unearned evidence points | 80/100; 0 evidence points |
+| Missing or nonexistent session | Accepted | Rejected |
+| Identical repeat submission | Grading and coaching path repeated | Saved grade returned |
+| Legitimate investigations | Prior walkthroughs succeeded | All five still earn 100/100 |
+
+The before results came from the unmodified historical Lambda with SDK transports stubbed. After local validation with DynamoDB Local and a Bedrock stub, I deployed the fix and ran the bounded live AWS API checks: 43/43 requests behaved as expected. All five legitimate scenarios earned 100/100 and returned coaching feedback. Desktop and mobile browser tests also passed, along with 36 local unit and regression tests.
+
+The local concurrent-submission test confirmed one grade commit and one application-level model invocation. I have not measured cloud cost savings, and this is not an exam-proctoring system. It is a practice lab where learners should receive credit for the evidence they actually collect.
+
+A second run of the official review skill confirmed that the original grading trust-boundary finding was remediated. It did not declare the whole architecture secure; the related questions still have other open items.
+
+## Incident resolved
+
+I built a help desk simulator and somehow became my own support ticket.
+
+The lab teaches learners to gather evidence, verify it, and then act. The AWS review reminded me to hold my own architecture to the same standard. The benefit is better learning feedback, not a bigger cloud architecture.
 
 **AI teaches. Code grades. Evidence decides.**
 
-Project: https://github.com/kcasko/bytegeist-support-lab
+Developer remains under observation.
 
-Publishing gate: add the verified deployment result and final demo link; do not present local results as live AWS measurements.
+Live application: https://supportlab.casko.dev/
+
+Source: https://github.com/kcasko/bytegeist-support-lab
+
+Publishing gate: link the published remediation commit and final publicly hosted video before submission.

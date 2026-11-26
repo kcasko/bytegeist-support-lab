@@ -1,0 +1,64 @@
+{
+  "verifiedAt": "2026-11-26T03:43:31.379728+00:00",
+  "url": "https://supportlab.casko.dev/",
+  "browser": "Chromium desktop and iPhone 13 emulation",
+  "passed": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "score": 100,
+      "verifiedTroubleshooting": 20,
+      "guidedCommandExecutedOnlyOnEnter": true,
+      "submitPayloadKeys": [
+        "diagnosis",
+        "sessionId",
+        "solution"
+      ],
+      "retryReset": true,
+      "layouts": {
+        "queue": {
+          "viewport": 1440,
+          "document": 1440
+        },
+        "incident": {
+          "viewport": 1440,
+          "document": 1440
+        },
+        "result": {
+          "viewport": 1440,
+          "document": 1440
+        }
+      },
+      "pageErrors": [],
+      "unexpectedHttpErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "score": 80,
+      "verifiedTroubleshooting": 0,
+      "guidedCommandExecutedOnlyOnEnter": null,
+      "submitPayloadKeys": [
+        "diagnosis",
+        "sessionId",
+        "solution"
+      ],
+      "retryReset": true,
+      "layouts": {
+        "queue": {
+          "viewport": 390,
+          "document": 390
+        },
+        "incident": {
+          "viewport": 390,
+          "document": 390
+        },
+        "result": {
+          "viewport": 390,
+          "document": 390
+        }
+      },
+      "pageErrors": [],
+      "unexpectedHttpErrors": []
+    }
+  ]
+}

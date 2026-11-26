@@ -1,0 +1,63 @@
+{
+  "verifiedAt": "2026-11-26T03:41:16.003Z",
+  "mode": "live AWS API; real Lambda, DynamoDB and Bedrock path; fictional disposable sessions",
+  "requests": 43,
+  "passed": true,
+  "results": [
+    {
+      "test": "missing session",
+      "status": 400,
+      "answerKeyExposed": false
+    },
+    {
+      "test": "nonexistent session",
+      "status": 404,
+      "answerKeyExposed": false
+    },
+    {
+      "test": "valid session with unverified browser claims",
+      "score": 80,
+      "troubleshooting": 0,
+      "identicalReplay": true,
+      "changedSubmissionRejected": true,
+      "closedCommandRejected": true,
+      "closedCoachRejected": true,
+      "feedbackAvailable": true
+    },
+    {
+      "test": "cloud-network-005",
+      "score": 100,
+      "troubleshooting": 20,
+      "replayMatches": true,
+      "feedbackAvailable": true
+    },
+    {
+      "test": "dns-001",
+      "score": 100,
+      "troubleshooting": 20,
+      "replayMatches": true,
+      "feedbackAvailable": true
+    },
+    {
+      "test": "fileshare-002",
+      "score": 100,
+      "troubleshooting": 20,
+      "replayMatches": true,
+      "feedbackAvailable": true
+    },
+    {
+      "test": "linux-004",
+      "score": 100,
+      "troubleshooting": 20,
+      "replayMatches": true,
+      "feedbackAvailable": true
+    },
+    {
+      "test": "s3-003",
+      "score": 100,
+      "troubleshooting": 20,
+      "replayMatches": true,
+      "feedbackAvailable": true
+    }
+  ]
+}

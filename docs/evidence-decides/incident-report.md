@@ -1,12 +1,12 @@
-# Incident report: The Perfect Score
+# Troubleshootception: Incident report #0001
 
 **AI Teaches. Code Grades. Evidence Decides.**
 
-Status: local remediation implemented and tested; cloud deployment and public submission are not yet verified.
+Status: remediation deployed and verified on AWS. Public submission pending.
 
 ## Review trigger and finding
 
-The official AWS Agent Toolkit skill `aws-well-architected-review` ran in Claude Code on the Support Lab repository. Quick mode assessed 57/57 questions from a fresh, validated AWS framework manifest (261 best practices in the inventory, not individually assessed). The corpus came from AWS's live table-of-contents JSON on 2026-11-26 03:12:03 UTC. The review identified a grading trust-boundary issue under SEC11 (application security), SEC07 (data classification), and REL04 (distributed interactions). The review was source-based; live AWS configuration was not asserted.
+The official AWS Agent Toolkit skill `aws-well-architected-review` ran in Claude Code on the Support Lab repository. Quick mode assessed 57/57 questions from a fresh, validated AWS framework manifest (261 best practices in the inventory, not individually assessed). The corpus came from AWS's live table-of-contents JSON on 2026-11-26 03:12:03 UTC. The review identified a grading trust-boundary issue under SEC11 (application security), SEC07 (data classification), and REL04 (prevent failures). The review was source-based; live AWS configuration was not asserted. Finding F1 was rated high risk. Previous project documentation acknowledged client-side grading limitations; the review prioritized them for remediation.
 
 The baseline is commit `f4c233b8d4939e7324617560d35f37a622a98f02`. The original grading Lambda used client-provided command claims. A learner with correct written answers could receive 20 unearned troubleshooting points. Invalid sessions also reached the optional coaching path.
 
@@ -32,6 +32,16 @@ The baseline is commit `f4c233b8d4939e7324617560d35f37a622a98f02`. The original 
 
 The before harness executes the unmodified historical Lambda with SDK transport stubs. The after integration uses the actual start-session, run-command, submit and coach handlers against AWS DynamoDB Local over loopback, with a Bedrock stub; it verifies real DynamoDB conditional-write semantics, including concurrent submits. Neither test calls cloud Bedrock. The 22 submit tests and 14 Buddy regression tests pass, along with frontend ESLint and production build. The test suite also covers wrong/expired sessions, unsupported and duplicate evidence, a changing transcript, database failure, model failure, and feedback persistence failure.
 
+## Deployed verification
+
+CloudFormation reached UPDATE_COMPLETE; Amplify deployment job 25 succeeded and the published HTML and updated JavaScript were verified. On 2026-11-26 UTC, the bounded live API harness passed 43 requests (including expected rejection responses). Unverified browser claims in a valid empty session earned 80/100, with 0/20 troubleshooting credit. Missing and nonexistent sessions returned 400 and 404 without returning the answer key. Identical submission retries returned the saved response; changed submissions and post-submission command/coach writes were rejected. Each of the five legitimate scenario walkthroughs earned 100/100 and returned coaching feedback. See [live-results.json](live-results.json).
+
+Chromium browser QA exercised the incident queue, session creation, guided troubleshooting, submission and retry on a 1440 px desktop viewport; an iPhone 13 emulated viewport exercised submission without evidence and retry. Both passed, with no unexpected HTTP or page errors and no horizontal document overflow in the three tested views. Submission requests contained only sessionId, diagnosis and solution. See [browser/results.json](browser/results.json). These are scoped checks, not an exhaustive cross-browser or accessibility audit.
+
+## Independent post-remediation review
+
+A second official AWS Agent Toolkit skill invocation in Claude Code on 2026-11-26 assessed all 57 questions against a newly validated framework inventory. The review confirmed that finding F1 is remediated in the reviewed grading path, using source inspection and the recorded local and live evidence. SEC11, SEC07 and REL04 remain partially implemented overall. This is not an AWS certification or a claim that every finding is resolved. The reviewer did not rerun tests or query AWS; a separate local rerun confirmed 22 submit and 14 coach tests passed. Five existing scenario seed files were also verified in Git. See [post-review-evidence.json](post-review-evidence.json). The detailed security report remains private.
+
 ## Reproduce
 
 Run from the repository root after installing dependencies for each backend and frontend package. The baseline harness needs the historical commit in Git history.
@@ -49,4 +59,4 @@ For the integration, start AWS DynamoDB Local with Java 17+ in memory, using a f
 
 ## Limits and remaining risks
 
-This is evidence integrity for a practice application, not exam proctoring or user authentication. Learners can still read the educational feedback, learn the answers, and retry with a new session; keyword-based diagnosis and resolution scoring remain unchanged. Rate limiting and overall coach-history growth are separate review findings. A coaching request already in progress at submission may still incur its model call, although it cannot mutate the closed session. No claim is made that all possible abuse or cost risks are solved. Old cached frontend bundles lack the required session ID and must be refreshed after a coordinated deployment. The local results do not establish cloud IAM correctness, live latency, or actual AWS savings.
+This is evidence integrity for a practice application, not exam proctoring or user authentication. Learners can still read the educational feedback, learn the answers, and retry with a new session; keyword-based diagnosis and resolution scoring remain unchanged. Rate limiting and overall coach-history growth are separate review findings. A coaching request already in progress at submission may still incur its model call, although it cannot mutate the closed session. No claim is made that all possible abuse or cost risks are solved. Old cached frontend bundles lack the required session ID and must be refreshed after a coordinated deployment. The live tests verify the exercised application paths under deployed IAM permissions; they do not establish exhaustive IAM correctness, measured cloud latency or actual AWS savings.
