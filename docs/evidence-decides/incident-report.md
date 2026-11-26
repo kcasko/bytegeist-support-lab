@@ -42,6 +42,20 @@ Chromium browser QA exercised the incident queue, session creation, guided troub
 
 A second official AWS Agent Toolkit skill invocation in Claude Code on 2026-11-26 assessed all 57 questions against a newly validated framework inventory. The review confirmed that finding F1 is remediated in the reviewed grading path, using source inspection and the recorded local and live evidence. SEC11, SEC07 and REL04 remain partially implemented overall. This is not an AWS certification or a claim that every finding is resolved. The reviewer did not rerun tests or query AWS; a separate local rerun confirmed 22 submit and 14 coach tests passed. Five existing scenario seed files were also verified in Git. See [post-review-evidence.json](post-review-evidence.json). The detailed security report remains private.
 
+## Visual evidence
+
+Historical reproduction (local, SDK transports stubbed):
+
+![Historical result with unverified evidence](visuals/04-before.png)
+
+![Before and after grading architecture](visuals/05-architecture.png)
+
+Corrected live application:
+
+![No evidence earns zero troubleshooting points](visuals/06-after.png)
+
+![Recorded investigation earns full credit](visuals/07-legitimate.png)
+
 ## Reproduce
 
 Run from the repository root after installing dependencies for each backend and frontend package. The baseline harness needs the historical commit in Git history.

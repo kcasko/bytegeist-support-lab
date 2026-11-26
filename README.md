@@ -13,6 +13,12 @@ Learners work through realistic support incidents in a simulated terminal, gathe
 **Focus track:** Community
 **Theme:** Education / workforce development
 
+## Troubleshootception (November 2026)
+
+**The troubleshooting lab that needed troubleshooting.** For the AWS Let the Agent Review You challenge, the official AWS Agent Toolkit Well-Architected Review prioritized a grading-integrity flaw. The remediation makes the server-recorded session the source of truth, commits grades before optional AI feedback, and protects repeat submissions. A second official review confirmed the specific finding was remediated. Subsequent cost guardrails bound AI demand on the public demo.
+
+Start with the [before-and-after incident report](docs/evidence-decides/incident-report.md), then the [submission article draft](docs/evidence-decides/submission-draft.md). The evidence distinguishes historical local reproduction, deployed verification, and later hardening.
+
 ## Why this exists
 
 Entry-level IT learners often study commands and definitions separately from the reasoning required on a real help desk. ByteGeist turns that gap into a practice environment: the learner gets a ticket, investigates it, and must explain what the evidence means.
@@ -49,7 +55,7 @@ npm run lint --prefix frontend
 npm run build --prefix frontend
 ```
 
-Run the integration checks against the deployed API (creates disposable training sessions and makes real Bedrock calls):
+The historical full Buddy integration check below creates disposable training sessions and makes real Bedrock calls. It predates the new daily quotas; run it only on an owner-authorized test deployment with adequate quota. For a small production smoke test, use the explicitly opt-in [cost guard verification](backend/submit-scenario/verify-cost-guards-live.mjs).
 
 ```powershell
 $env:BYTEGEIST_TEST_API='https://28rhvoyde7.execute-api.us-east-1.amazonaws.com'

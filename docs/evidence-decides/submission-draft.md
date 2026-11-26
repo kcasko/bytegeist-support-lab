@@ -16,7 +16,7 @@ Welcome to Troubleshootception.
 
 ## The perfect score that shouldn't exist
 
-For the challenge, I ran the official AWS Agent Toolkit \`aws-well-architected-review\` skill in Claude Code. The review evaluated 57 questions using a freshly validated framework inventory. One high-risk finding stood out: the scoring Lambda trusted command claims from the browser instead of verifying the server's own session history (SEC11, SEC07 and REL04).
+For the challenge, I ran the official AWS Agent Toolkit `aws-well-architected-review` skill in Claude Code. The review evaluated 57 questions using a freshly validated framework inventory. One high-risk finding stood out: the scoring Lambda trusted command claims from the browser instead of verifying the server's own session history (SEC11, SEC07 and REL04).
 
 I had previously acknowledged the limitations of client-side grading evidence, but the review connected that weakness to security and reliability and gave me a concrete remediation target.
 
@@ -47,6 +47,12 @@ The local concurrent-submission test confirmed one grade commit and one applicat
 
 A second run of the official review skill confirmed that the original grading trust-boundary finding was remediated. It did not declare the whole architecture secure; the related questions still have other open items.
 
+## One more support ticket
+
+The follow-up review also raised a separate concern about public AI demand. I added API throttling, atomic per-session and daily AI request limits, and bounded model calls. The deterministic grade remains available when optional AI feedback is unavailable. Four additional unit tests, real DynamoDB Local quota-contention checks, and nine bounded live API requests verified the follow-up. This bounds model demand, not dollars.
+
+Incident #0002: Prevent the AWS bill from becoming the next troubleshooting scenario.
+
 ## Incident resolved
 
 I built a help desk simulator and somehow became my own support ticket.
@@ -59,6 +65,6 @@ Developer remains under observation.
 
 Live application: https://supportlab.casko.dev/
 
-Source: https://github.com/kcasko/bytegeist-support-lab
+Source and evidence: https://github.com/kcasko/bytegeist-support-lab/tree/hackathon/evidence-decides
 
-Publishing gate: link the published remediation commit and final publicly hosted video before submission.
+Publishing gate: add the final publicly hosted video URL before submission.
