@@ -611,10 +611,13 @@ export const createHandler = ({ db = dynamodb, model = bedrock } = {}) => async 
       });
     }
 
-    if (session.expiresAt <= Math.floor(Date.now() / 1000)) {
+    if (!Number.isFinite(session.expiresAt) || session.expiresAt <= Math.floor(Date.now() / 1000)) {
       return response(410, { error: "This training session expired. Start a fresh incident." });
     }
 
+    if (session.submittedAt) {
+      return response(409, { error: "This session has already been submitted. Start a fresh incident." });
+    }
     const commandHistory =
       session.commandHistory ?? [];
     const buddyState = action === "guide" ? planBuddy(scenario, session) : null;
@@ -1232,7 +1235,7 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
         `,
 
         ConditionExpression:
-          "scenarioId = :scenarioId",
+          "scenarioId = :scenarioId AND expiresAt > :now AND attribute_not_exists(submittedAt)",
 
         ExpressionAttributeValues: {
           ":empty": [],
@@ -1260,6 +1263,7 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
 
           ":scenarioId":
             scenarioId,
+          ":now": Math.floor(now.getTime() / 1000),
           ...(buddyState ? { ":buddyState": buddyState } : {}),
         },
       }),
@@ -1300,6 +1304,9 @@ Fix assessment: ${fixAssessment || "The proposed fix could not be assessed from 
         [...misconceptionsDetected],
     });
   } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") {
+      return response(409, { error: "The training session changed. Start a fresh incident." });
+    }
     console.error(
       "CoachScenario error:",
       error,

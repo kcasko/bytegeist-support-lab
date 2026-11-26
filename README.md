@@ -150,7 +150,7 @@ Each incident is scored out of 100:
 - Resolution: **30 points**
 - Troubleshooting evidence: **20 points** (up to 4 recommended supported commands, 5 pts each)
 
-The final AI feedback is layered on top of that deterministic result. Unsupported commands are never counted as diagnostic evidence.
+Troubleshooting points are calculated only from supported simulator commands recorded in the matching, unexpired DynamoDB session. Browser-supplied transcripts are ignored. The deterministic grade is committed once with a conditional write before optional Bedrock feedback; an identical retry returns the saved grade, while a changed submission requires a fresh session. Unsupported commands never count as evidence. Sessions allow up to 50 terminal commands. This is a practice lab, not a proctored exam: correct answers can be learned and reused in later attempts.
 
 ## Learner Performance Report
 

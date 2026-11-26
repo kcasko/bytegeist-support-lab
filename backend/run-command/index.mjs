@@ -11,6 +11,7 @@ const dynamodb = DynamoDBDocumentClient.from(client);
 
 const scenarioTable = process.env.SCENARIO_TABLE;
 const sessionTable = process.env.SESSION_TABLE;
+const MAX_COMMANDS_PER_SESSION = 50;
 
 function normalizeCommand(value) {
   return value
@@ -63,7 +64,7 @@ async function recordCommand({
       `,
 
       ConditionExpression:
-        "scenarioId = :scenarioId",
+        "scenarioId = :scenarioId AND expiresAt > :now AND attribute_not_exists(submittedAt) AND (attribute_not_exists(commandHistory) OR size(commandHistory) < :maxCommands)",
 
       ExpressionAttributeValues: {
         ":empty": [],
@@ -73,6 +74,8 @@ async function recordCommand({
         ":updatedAt": now.toISOString(),
         ":expiresAt": expiresAt,
         ":scenarioId": scenarioId,
+        ":now": Math.floor(now.getTime() / 1000),
+        ":maxCommands": MAX_COMMANDS_PER_SESSION,
       },
     }),
   );
@@ -195,7 +198,7 @@ Type "help" to view available troubleshooting commands.`;
       ) {
         return response(400, {
           error:
-            "The training session does not match this scenario.",
+            "The training session is invalid, expired, already submitted, or has reached its 50-command limit. Submit your resolution or start a fresh incident.",
         });
       }
 

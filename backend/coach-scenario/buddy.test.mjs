@@ -128,3 +128,12 @@ test('legacy hints still work when the unused model message is absent', async ()
   assert.match(JSON.parse(result.body).message, /Start by separating/);
   assert.equal(f.invocations.length, 1);
 });
+
+test('closed or missing-expiry session is rejected before coaching', async () => {
+  for (const [sessionOverrides, status] of [[{ submittedAt: "finished" }, 409], [{ expiresAt: undefined }, 410]]) {
+    const f = fixture({ sessionOverrides });
+    assert.equal((await f.handler(f.event)).statusCode, status);
+    assert.equal(f.invocations.length, 0);
+    assert.equal(f.writes.length, 0);
+  }
+});

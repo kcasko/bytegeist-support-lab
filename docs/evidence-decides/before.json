@@ -1,0 +1,73 @@
+{
+  "baseline": "f4c233b8d4939e7324617560d35f37a622a98f02",
+  "mode": "unmodified historical Lambda handler; SDK transports stubbed; no AWS calls",
+  "passed": true,
+  "results": [
+    {
+      "test": "control_no_evidence",
+      "status": 200,
+      "total": 80,
+      "troubleshooting": 0,
+      "scenarioReads": 1,
+      "sessionReads": 0,
+      "modelStubCalls": 1,
+      "answerKeyReturned": true,
+      "unverifiedTextForwarded": false
+    },
+    {
+      "test": "unverified_client_evidence",
+      "status": 200,
+      "total": 100,
+      "troubleshooting": 20,
+      "scenarioReads": 1,
+      "sessionReads": 0,
+      "modelStubCalls": 1,
+      "answerKeyReturned": true,
+      "unverifiedTextForwarded": true
+    },
+    {
+      "test": "fictional_session_reference",
+      "status": 200,
+      "total": 100,
+      "troubleshooting": 20,
+      "scenarioReads": 1,
+      "sessionReads": 0,
+      "modelStubCalls": 1,
+      "answerKeyReturned": true,
+      "unverifiedTextForwarded": true
+    },
+    {
+      "test": "empty_session_reference",
+      "status": 200,
+      "total": 100,
+      "troubleshooting": 20,
+      "scenarioReads": 1,
+      "sessionReads": 0,
+      "modelStubCalls": 1,
+      "answerKeyReturned": true,
+      "unverifiedTextForwarded": true
+    },
+    {
+      "test": "repeat_submission",
+      "status": 200,
+      "total": 100,
+      "troubleshooting": 20,
+      "scenarioReads": 1,
+      "sessionReads": 0,
+      "modelStubCalls": 1,
+      "answerKeyReturned": true,
+      "unverifiedTextForwarded": true
+    },
+    {
+      "test": "irrelevant_answers",
+      "status": 200,
+      "total": 0,
+      "troubleshooting": 0,
+      "scenarioReads": 1,
+      "sessionReads": 0,
+      "modelStubCalls": 1,
+      "answerKeyReturned": true,
+      "unverifiedTextForwarded": false
+    }
+  ]
+}

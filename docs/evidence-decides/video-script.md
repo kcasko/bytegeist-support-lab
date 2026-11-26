@@ -1,0 +1,15 @@
+# Three-minute video: The Perfect Score
+
+Use an incident ticket aesthetic. No music necessary; use original narration, screen recording and simple transitions. Keep final runtime under three minutes. Show sanitized test results, not operational identifiers or a live exploit recipe.
+
+| Time | Screen | Narration |
+| --- | --- | --- |
+| 0:00–0:20 | INCIDENT INC-1001. Empty investigation, then recorded local baseline 100/100. | I built an AI-powered IT training lab to teach people how to troubleshoot. Then I discovered a learner could earn full troubleshooting credit without a single command recorded by the server. My AI wasn't the problem. My architecture was. |
+| 0:20–0:45 | Support Lab queue, simulated terminal, Buddy coaching. | ByteGeist Support Lab lets learners investigate realistic support tickets. Amazon Bedrock coaches their reasoning; deterministic code grades their work. My original rule was simple: AI teaches. Code grades. But I had overlooked who verified the evidence. |
+| 0:45–1:10 | Official skill invocation and sanitized finding: SEC11, SEC07, REL04. | For this challenge I ran the AWS Agent Toolkit Well-Architected Review skill in Claude Code. It evaluated the live framework's questions and exposed a trust boundary in the scoring path. I investigated it like one of my own support tickets. |
+| 1:10–1:35 | Before diagram: Browser claims -> Lambda grade -> optional Bedrock. After: Browser session + answers -> Lambda -> DynamoDB record -> conditional commit -> Bedrock. | Before, the browser was effectively its own witness. After, Lambda reads the recorded session from DynamoDB, counts only supported evidence, and commits one grade against that evidence. Bedrock comes afterward and cannot change the grade. |
+| 1:35–2:20 | Side-by-side test capture; no session rejected; valid empty session gets 80 with 0/20; legitimate investigation gets 100; duplicate shows one commit. | I reproduced the old behavior, then repeated the tests with the corrected handlers and DynamoDB Local. The invented evidence earned nothing. Invalid sessions never reached coaching. The same legitimate walkthrough still earned full credit. Concurrent retries returned the existing grade rather than charging the coaching path twice. |
+| 2:20–2:43 | Results card: 20 -> 0 unearned evidence points; 5/5 legitimate walkthroughs; 36 tests passed. Label local integration / Bedrock stub. | All five seeded incidents still passed with perfect legitimate scores, and 36 automated tests passed. This is a practice lab, not an exam-proctoring system. The improvement is precise: recorded evidence determines troubleshooting credit. |
+| 2:43–2:57 | Resolve incident badge. Title lockup. | My app teaches students to gather evidence, verify it, then act. The Well-Architected Review taught me to hold my own architecture to the same standard. AI teaches. Code grades. Evidence decides. |
+
+Record final narration only after checking the displayed results and deployment status. If live verification is completed, include a short real deployed walkthrough and identify exactly what was tested; otherwise clearly label the local evidence.

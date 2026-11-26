@@ -1,0 +1,82 @@
+{
+  "mode": "actual start/command/submit/coach handlers, DynamoDB Local HTTP API, stub Bedrock only",
+  "passed": true,
+  "results": [
+    {
+      "test": "missing session",
+      "status": 400,
+      "modelCalls": 0
+    },
+    {
+      "test": "nonexistent session",
+      "status": 404,
+      "modelCalls": 0
+    },
+    {
+      "test": "browser-only evidence",
+      "status": 200,
+      "total": 80,
+      "troubleshooting": 0,
+      "modelCalls": 1
+    },
+    {
+      "test": "three identical retries",
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "additionalModelCalls": 0
+    },
+    {
+      "test": "closed session controls",
+      "changedGrade": 409,
+      "command": 400,
+      "coach": 409,
+      "coachModelCalls": 0
+    },
+    {
+      "test": "command cap and expiry",
+      "capRejected": true,
+      "capCanSubmit": true,
+      "expiredCommandRejected": true,
+      "expiredGradeRejected": true,
+      "expiredCoachRejected": true
+    },
+    {
+      "test": "cloud-network-005 genuine concurrent submissions",
+      "total": 100,
+      "troubleshooting": 20,
+      "committed": true,
+      "modelCalls": 1
+    },
+    {
+      "test": "dns-001 genuine concurrent submissions",
+      "total": 100,
+      "troubleshooting": 20,
+      "committed": true,
+      "modelCalls": 1
+    },
+    {
+      "test": "fileshare-002 genuine concurrent submissions",
+      "total": 100,
+      "troubleshooting": 20,
+      "committed": true,
+      "modelCalls": 1
+    },
+    {
+      "test": "linux-004 genuine concurrent submissions",
+      "total": 100,
+      "troubleshooting": 20,
+      "committed": true,
+      "modelCalls": 1
+    },
+    {
+      "test": "s3-003 genuine concurrent submissions",
+      "total": 100,
+      "troubleshooting": 20,
+      "committed": true,
+      "modelCalls": 1
+    }
+  ]
+}

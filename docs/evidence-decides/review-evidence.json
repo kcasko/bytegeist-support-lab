@@ -1,0 +1,70 @@
+{
+  "skillInvocation": [
+    {
+      "timestamp": "2026-11-26T03:12:16.762Z",
+      "tool": "Skill",
+      "skill": "aws-well-architected-review"
+    }
+  ],
+  "manifest": {
+    "valid": true,
+    "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/toc-contents.json",
+    "retrieved_at": "2026-11-26T03:12:03.116139+00:00",
+    "question_count": 57,
+    "bp_count": 261,
+    "pillars": {
+      "cloud-foundations": {
+        "name": "Cloud Foundations",
+        "questions": 7,
+        "best_practices": 45
+      },
+      "operational-excellence": {
+        "name": "Operational excellence",
+        "questions": 7,
+        "best_practices": 28
+      },
+      "security": {
+        "name": "Security",
+        "questions": 11,
+        "best_practices": 52
+      },
+      "reliability": {
+        "name": "Reliability",
+        "questions": 13,
+        "best_practices": 63
+      },
+      "performance-efficiency": {
+        "name": "Performance efficiency",
+        "questions": 5,
+        "best_practices": 26
+      },
+      "cost-optimization": {
+        "name": "Cost optimization",
+        "questions": 10,
+        "best_practices": 33
+      },
+      "sustainability": {
+        "name": "Sustainability",
+        "questions": 4,
+        "best_practices": 14
+      }
+    },
+    "validation": {
+      "canonical_ids": true,
+      "unique_ids": true,
+      "all_questions_have_bps": true,
+      "all_bps_mapped": true,
+      "all_raw_bp_ids_covered": true,
+      "all_discovered_pillars_represented": true,
+      "nontrivial_spread": true
+    },
+    "parser_note": "Live question links allow optional hyphen; hierarchy includes Cloud Foundations and Cloud Workloads."
+  },
+  "mode": "quick question-level",
+  "finding": [
+    "SEC11",
+    "SEC07",
+    "REL04"
+  ],
+  "confidentialReportRetainedLocally": true
+}

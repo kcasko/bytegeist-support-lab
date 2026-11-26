@@ -65,7 +65,7 @@ try {
     await call(id, '/coach', { sessionId, action: 'explain', selectedEvidence: { command: last.command, output: last.output } });
     const score = await call(id, '/submit', {
       diagnosis: scenario.expectedDiagnosis, solution: scenario.expectedSolution,
-      commandsUsed: run.commandHistory.map((entry) => entry.command), commandHistory: run.commandHistory,
+      sessionId,
     });
     run.score = score;
     assert.equal(score.total, 100, JSON.stringify(score));

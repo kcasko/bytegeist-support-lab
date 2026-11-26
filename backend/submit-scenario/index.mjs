@@ -2,6 +2,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
   DynamoDBDocumentClient,
   GetCommand,
+  UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 
 import {
@@ -14,6 +15,7 @@ const dynamodb = DynamoDBDocumentClient.from(dynamoClient);
 
 const bedrock = new BedrockRuntimeClient({
   region: process.env.AWS_REGION,
+  maxAttempts: 1,
 });
 
 const tableName = process.env.SCENARIO_TABLE;
@@ -48,6 +50,7 @@ ${entry.output}`,
 }
 
 async function generateFeedback({
+  model,
   scenario,
   diagnosis,
   solution,
@@ -168,7 +171,7 @@ Do not mention that you are an AI.
     },
   });
 
-  const result = await bedrock.send(command);
+  const result = await model.send(command, { abortSignal: AbortSignal.timeout(8000) });
 
   return (
     result.output?.message?.content?.[0]?.text ??
@@ -176,207 +179,267 @@ Do not mention that you are an AI.
   );
 }
 
-export const handler = async (event) => {
-  try {
-    const scenarioId = event.pathParameters?.id;
+// A replay returns the already committed grade, never invokes Bedrock again.
+function replay(session, diagnosis, solution) {
+  if (session.submission?.diagnosis === diagnosis &&
+      session.submission?.solution === solution &&
+      session.submission?.result) {
+    return response(200, session.submission.result);
+  }
+  return response(409, { error: "This session has already been submitted. Start a fresh incident." });
+}
 
-    const body = JSON.parse(event.body || "{}");
-
-    const diagnosis = body.diagnosis;
-    const solution = body.solution;
-    const commandsUsed = body.commandsUsed ?? [];
-    const commandHistory = body.commandHistory ?? [];
-
-    if (!scenarioId) {
-      return response(400, {
-        error: "Scenario ID is required.",
-      });
-    }
-
-    if (!diagnosis || typeof diagnosis !== "string") {
-      return response(400, {
-        error: "Diagnosis is required.",
-      });
-    }
-
-    if (!solution || typeof solution !== "string") {
-      return response(400, {
-        error: "Solution is required.",
-      });
-    }
-
-    if (
-      diagnosis.length > 2000 ||
-      solution.length > 2000
-    ) {
-      return response(400, {
-        error: "Diagnosis or solution is too long.",
-      });
-    }
-
-    if (
-      !Array.isArray(commandsUsed) ||
-      commandsUsed.length > 50
-    ) {
-      return response(400, {
-        error: "Invalid command history.",
-      });
-    }
-
-    if (
-      !Array.isArray(commandHistory) ||
-      commandHistory.length > 50
-    ) {
-      return response(400, {
-        error: "Invalid command transcript.",
-      });
-    }
-
-    const result = await dynamodb.send(
-      new GetCommand({
-        TableName: tableName,
-        Key: {
-          scenarioId,
-        },
-      }),
-    );
-
-    const scenario = result.Item;
-
-    if (!scenario) {
-      return response(404, {
-        error: "Scenario not found.",
-      });
-    }
-
-    const normalizedDiagnosis =
-      normalize(diagnosis);
-
-    const normalizedSolution =
-      normalize(solution);
-
-    const diagnosisKeywords =
-      scenario.diagnosisKeywords ?? [];
-
-    const solutionKeywords =
-      scenario.solutionKeywords ?? [];
-
-    const recommendedCommands =
-      scenario.recommendedCommands ?? [];
-
-    const diagnosisMatches =
-      diagnosisKeywords.filter((keyword) =>
-        normalizedDiagnosis.includes(
-          normalize(keyword),
-        ),
-      );
-
-    const solutionMatches =
-      solutionKeywords.filter((keyword) =>
-        normalizedSolution.includes(
-          normalize(keyword),
-        ),
-      );
-
-    const normalizedCommandsUsed = [
-      ...new Set(
-        commandsUsed
-          .filter(
-            (command) =>
-              typeof command === "string",
-          )
-          .map(normalize),
-      ),
-    ];
-
-    const recommendedCommandsUsed =
-      recommendedCommands.filter(
-        (recommendedCommand) =>
-          normalizedCommandsUsed.includes(
-            normalize(recommendedCommand),
-          ),
-      );
-
-    let diagnosisScore = 0;
-
-    if (diagnosisMatches.length >= 2) {
-      diagnosisScore = 50;
-    } else if (diagnosisMatches.length === 1) {
-      diagnosisScore = 35;
-    }
-
-    let solutionScore = 0;
-
-    if (solutionMatches.length >= 3) {
-      solutionScore = 30;
-    } else if (solutionMatches.length === 2) {
-      solutionScore = 20;
-    } else if (solutionMatches.length === 1) {
-      solutionScore = 10;
-    }
-
-    const troubleshootingScore =
-      Math.min(
-        recommendedCommandsUsed.length * 5,
-        20,
-      );
-
-    const total =
-      diagnosisScore +
-      solutionScore +
-      troubleshootingScore;
-
-    const scores = {
-      total,
-      diagnosisScore,
-      solutionScore,
-      troubleshootingScore,
-    };
-
-    let feedback = null;
-
+export function createHandler({
+  db = dynamodb,
+  model = bedrock,
+  scenarioTable = tableName,
+  sessionTable = process.env.SESSION_TABLE,
+  clock = Date.now,
+} = {}) {
+  return async (event) => {
     try {
-      feedback = await generateFeedback({
-        scenario,
-        diagnosis,
-        solution,
-        commandHistory,
-        scores,
-      });
+      const scenarioId = event.pathParameters?.id;
+
+      let body;
+      try {
+        body = JSON.parse(event.body || "{}");
+        if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid body");
+      } catch {
+        return response(400, { error: "Invalid JSON body." });
+      }
+
+      const diagnosis = body.diagnosis;
+      const solution = body.solution;
+      const sessionId = body.sessionId;
+
+      if (!scenarioId) {
+        return response(400, {
+          error: "Scenario ID is required.",
+        });
+      }
+
+      if (!diagnosis || typeof diagnosis !== "string") {
+        return response(400, {
+          error: "Diagnosis is required.",
+        });
+      }
+
+      if (!solution || typeof solution !== "string") {
+        return response(400, {
+          error: "Solution is required.",
+        });
+      }
+
+      if (
+        diagnosis.length > 2000 ||
+        solution.length > 2000
+      ) {
+        return response(400, {
+          error: "Diagnosis or solution is too long.",
+        });
+      }
+
+      if (typeof sessionId !== "string" || !sessionId.trim() || sessionId.length > 128) {
+        return response(400, { error: "A valid training session is required." });
+      }
+
+      const readSession = async () => (await db.send(new GetCommand({
+        TableName: sessionTable,
+        Key: { sessionId },
+        ConsistentRead: true,
+      }))).Item;
+
+      const session = await readSession();
+      if (!session) return response(404, { error: "Training session not found." });
+      if (session.scenarioId !== scenarioId) {
+        return response(400, { error: "The training session does not match this scenario." });
+      }
+      if (!Number.isFinite(session.expiresAt) || session.expiresAt <= Math.floor(clock() / 1000)) {
+        return response(410, { error: "This training session expired. Start a fresh incident." });
+      }
+      if (session.submittedAt) return replay(session, diagnosis, solution);
+
+      // The browser is not an evidence authority. Ignore its transcript entirely.
+      const recordedHistory = session.commandHistory;
+      if (!Array.isArray(recordedHistory)) {
+        return response(409, { error: "Training evidence is unavailable. Start a fresh incident." });
+      }
+      const commandHistory = recordedHistory.filter(entry =>
+        entry && entry.supported === true && entry.kind === "simulated" &&
+        typeof entry.command === "string" && typeof entry.output === "string");
+      const commandsUsed = commandHistory.map(entry => entry.command);
+
+      const result = await db.send(
+        new GetCommand({
+          TableName: scenarioTable,
+          Key: {
+            scenarioId,
+          },
+        }),
+      );
+
+      const scenario = result.Item;
+
+      if (!scenario) {
+        return response(404, {
+          error: "Scenario not found.",
+        });
+      }
+
+      const normalizedDiagnosis =
+        normalize(diagnosis);
+
+      const normalizedSolution =
+        normalize(solution);
+
+      const diagnosisKeywords =
+        scenario.diagnosisKeywords ?? [];
+
+      const solutionKeywords =
+        scenario.solutionKeywords ?? [];
+
+      const recommendedCommands =
+        scenario.recommendedCommands ?? [];
+
+      const diagnosisMatches =
+        diagnosisKeywords.filter((keyword) =>
+          normalizedDiagnosis.includes(
+            normalize(keyword),
+          ),
+        );
+
+      const solutionMatches =
+        solutionKeywords.filter((keyword) =>
+          normalizedSolution.includes(
+            normalize(keyword),
+          ),
+        );
+
+      const normalizedCommandsUsed = [
+        ...new Set(
+          commandsUsed
+            .filter(
+              (command) =>
+                typeof command === "string",
+            )
+            .map(normalize),
+        ),
+      ];
+
+      const recommendedCommandsUsed =
+        recommendedCommands.filter(
+          (recommendedCommand) =>
+            normalizedCommandsUsed.includes(
+              normalize(recommendedCommand),
+            ),
+        );
+
+      let diagnosisScore = 0;
+
+      if (diagnosisMatches.length >= 2) {
+        diagnosisScore = 50;
+      } else if (diagnosisMatches.length === 1) {
+        diagnosisScore = 35;
+      }
+
+      let solutionScore = 0;
+
+      if (solutionMatches.length >= 3) {
+        solutionScore = 30;
+      } else if (solutionMatches.length === 2) {
+        solutionScore = 20;
+      } else if (solutionMatches.length === 1) {
+        solutionScore = 10;
+      }
+
+      const troubleshootingScore =
+        Math.min(
+          recommendedCommandsUsed.length * 5,
+          20,
+        );
+
+      const total =
+        diagnosisScore +
+        solutionScore +
+        troubleshootingScore;
+
+      const scores = {
+        total,
+        diagnosisScore,
+        solutionScore,
+        troubleshootingScore,
+      };
+
+      // Commit the deterministic grade before invoking the optional AI coach.
+      // Conditional write binds the grade to the exact evidence snapshot and
+      // prevents competing requests from finalizing or spending twice.
+      const submittedAt = new Date(clock()).toISOString();
+      const grade = {
+        ...scores,
+        commandsUsed: recommendedCommandsUsed.length,
+        expectedDiagnosis: scenario.expectedDiagnosis,
+        expectedSolution: scenario.expectedSolution,
+        feedback: "Your incident was scored successfully, but coaching feedback is temporarily unavailable.",
+      };
+      try {
+        await db.send(new UpdateCommand({
+          TableName: sessionTable,
+          Key: { sessionId },
+          UpdateExpression: "SET submittedAt = :submittedAt, submission = :submission",
+          ConditionExpression: "attribute_exists(sessionId) AND scenarioId = :scenarioId AND expiresAt > :now AND attribute_not_exists(submittedAt) AND commandHistory = :history",
+          ExpressionAttributeValues: {
+            ":submittedAt": submittedAt,
+            ":submission": { diagnosis, solution, result: grade },
+            ":scenarioId": scenarioId,
+            ":now": Math.floor(clock() / 1000),
+            ":history": recordedHistory,
+          },
+        }));
+      } catch (error) {
+        if (error.name !== "ConditionalCheckFailedException") throw error;
+        const latest = await readSession();
+        if (latest?.scenarioId === scenarioId && latest.expiresAt > Math.floor(clock() / 1000) && latest.submittedAt) {
+          return replay(latest, diagnosis, solution);
+        }
+        return response(409, { error: "The training session changed. Please retry or start a fresh incident." });
+      }
+
+      try {
+        const feedback = await generateFeedback({
+          model, scenario, diagnosis, solution, commandHistory, scores,
+        });
+        grade.feedback = feedback;
+        // Optional feedback must not invalidate a grade already committed.
+        try {
+          await db.send(new UpdateCommand({
+            TableName: sessionTable,
+            Key: { sessionId },
+            UpdateExpression: "SET submission.#result.feedback = :feedback",
+            ConditionExpression: "submittedAt = :submittedAt AND scenarioId = :scenarioId",
+            ExpressionAttributeNames: { "#result": "result" },
+            ExpressionAttributeValues: { ":feedback": feedback, ":submittedAt": submittedAt, ":scenarioId": scenarioId },
+          }));
+        } catch (error) {
+          console.error("Unable to persist optional coaching feedback:", error.name);
+        }
+      } catch (error) {
+        console.error("Bedrock feedback error:", error.name);
+      }
+      return response(200, grade);
     } catch (error) {
       console.error(
-        "Bedrock feedback error:",
+        "SubmitScenario error:",
         error,
       );
 
-      feedback =
-        "Your incident was scored successfully, but coaching feedback is temporarily unavailable.";
+      return response(500, {
+        error: "Unable to score incident.",
+      });
     }
+  };
+}
 
-    return response(200, {
-      total,
-      diagnosisScore,
-      solutionScore,
-      troubleshootingScore,
-      commandsUsed:
-        recommendedCommandsUsed.length,
-      expectedDiagnosis:
-        scenario.expectedDiagnosis,
-      expectedSolution:
-        scenario.expectedSolution,
-      feedback,
-    });
-  } catch (error) {
-    console.error(
-      "SubmitScenario error:",
-      error,
-    );
-
-    return response(500, {
-      error: "Unable to score incident.",
-    });
-  }
-};
+export const handler = createHandler();
 
 function response(statusCode, body) {
   return {

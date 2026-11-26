@@ -402,7 +402,7 @@ function App() {
   async function runCommand(event) {
     event.preventDefault();
     const submittedCommand = command.trim();
-    if (!submittedCommand || isRunningCommand || isCoachLoading || !sessionId) return;
+    if (!submittedCommand || isRunningCommand || isCoachLoading || isSubmitting || !sessionId) return;
     const requestSession = sessionId;
 
     setCommand("");
@@ -469,7 +469,7 @@ function App() {
     displayMessage = "",
     selectedEvidence = null
   ) {
-    if (!sessionId || isCoachLoading || isRunningCommand) return;
+    if (!sessionId || isCoachLoading || isRunningCommand || isSubmitting) return;
     const requestSession = sessionId;
     setCoachError("");
     setIsCoachLoading(true);
@@ -587,7 +587,8 @@ function App() {
 
   async function submitDiagnosis(event) {
     event.preventDefault();
-    if (!diagnosis.trim() || !solution.trim() || isSubmitting) return;
+    if (!diagnosis.trim() || !solution.trim() || isSubmitting || !sessionId || isRunningCommand || isCoachLoading) return;
+    const requestSession = sessionId;
 
     setIsSubmitting(true);
     setSubmissionMessage("");
@@ -600,29 +601,25 @@ function App() {
           body: JSON.stringify({
             diagnosis: diagnosis.trim(),
             solution: solution.trim(),
-            commandsUsed: history.map((entry) => entry.command),
-            commandHistory: history.map((entry) => ({
-              command: entry.command,
-              output: entry.output,
-            })),
+            sessionId: requestSession,
           }),
         }
       );
       if (!response.ok) {
-        throw new Error(
-          `Request failed with status ${response.status}`
-        );
+        throw new Error(await getErrorMessage(response, "Unable to score this incident."));
       }
       const data = await response.json();
+      if (activeSessionRef.current !== requestSession) return;
       setResult(data);
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (error) {
+      if (activeSessionRef.current !== requestSession) return;
       console.error("Unable to submit incident:", error);
       setSubmissionMessage(
-        "Unable to score this incident. Please try again."
+        error.message || "Unable to score this incident. Please try again."
       );
     } finally {
-      setIsSubmitting(false);
+      if (activeSessionRef.current === requestSession) setIsSubmitting(false);
     }
   }
 
@@ -850,7 +847,7 @@ function App() {
                   </span>
                 </div>
                 <div className="score-cell">
-                  <span className="lbl">Troubleshooting</span>
+                  <span className="lbl">Verified troubleshooting</span>
                   <span className="val">
                     {result.troubleshootingScore}
                     <small> / 20</small>
@@ -871,9 +868,7 @@ function App() {
                       How you worked the incident
                     </h2>
                     <p>
-                      Built from deterministic scoring, server-classified
-                      terminal evidence, and the adaptive tutor state recorded
-                      during this session.
+                      Troubleshooting points use the server-recorded evidence. The learning summary below reflects the terminal and tutor activity displayed in this session.
                     </p>
                   </div>
                 </div>
@@ -1629,7 +1624,7 @@ function App() {
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !sessionId || isRunningCommand || isCoachLoading}
               >
                 <IconSend />
                 {isSubmitting ? "Scoring…" : "Submit Resolution"}

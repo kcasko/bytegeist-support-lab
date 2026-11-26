@@ -177,12 +177,18 @@ Resources:
       Environment:
         Variables:
           SCENARIO_TABLE: !Ref ScenarioTable
+          SESSION_TABLE: !Ref TutorSessionTable
 
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref ScenarioTable
 
         - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt TutorSessionTable.Arn
             - Effect: Allow
               Action:
                 - bedrock:InvokeModel
