@@ -27,7 +27,7 @@ const modelId = "amazon.nova-micro-v1:0";
 
 const tutorToolName = "deliver_tutoring_response";
 const COACH_SESSION_LIMIT = 30;
-const COACH_DAILY_LIMIT = 150;
+const COACH_DAILY_LIMIT = 300;
 
 // Each function package is independently deployed by SAM. UTC-day admission
 // counters share the existing TTL table, but cannot act as learner sessions.
@@ -534,9 +534,16 @@ export const createHandler = ({ db = dynamodb, model = bedrock } = {}) => async 
   try {
     const scenarioId = event.pathParameters?.id;
 
-    const body = JSON.parse(
-      event.body || "{}",
-    );
+    // Reject malformed or non-object bodies before any database access.
+    let body;
+    try {
+      body = JSON.parse(event.body || "{}");
+    } catch {
+      return response(400, { error: "Invalid JSON body." });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return response(400, { error: "Invalid JSON body." });
+    }
 
     const sessionId = body.sessionId;
 
@@ -566,7 +573,7 @@ export const createHandler = ({ db = dynamodb, model = bedrock } = {}) => async 
       });
     }
 
-    if (!sessionId) {
+    if (typeof sessionId !== "string" || !sessionId.trim() || sessionId.length > 128) {
       return response(400, {
         error: "Session ID is required.",
       });

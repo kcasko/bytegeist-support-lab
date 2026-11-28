@@ -106,7 +106,7 @@ const parallel=await Promise.all([1,2].map(()=>call(coach,dns.scenarioId,{sessio
 assert.deepEqual(parallel.map(r=>r.status).sort(),[429,500]); // admitted stub intentionally throws
 assert.equal(coachCalls-beforeCoachCalls,1);
 assert.equal((await call(coach,dns.scenarioId,{sessionId:lastSlot,action:'ask'})).status,429);
-await setQuota('coach',150);
+await setQuota('coach',300);
 const cappedSession=await fresh(dns);
 const beforeGlobalCoach=coachCalls;
 assert.equal((await call(coach,dns.scenarioId,{sessionId:cappedSession,action:'ask'})).status,429);

@@ -1,0 +1,16 @@
+{
+  "capturedAt": "2026-11-27",
+  "method": "Read-only CloudWatch GetMetricStatistics, namespace AWS/Bedrock, dimension ModelId=amazon.nova-micro-v1:0, region us-east-1, 14-day window, daily Sum",
+  "datapoints": {
+    "Invocations": { "2026-11-23": 1, "2026-11-26": 13 },
+    "InputTokenCount": { "2026-11-23": 1800, "2026-11-26": 15155 },
+    "OutputTokenCount": { "2026-11-23": 94, "2026-11-26": 1153 }
+  },
+  "totals": { "invocations": 14, "inputTokens": 16955, "outputTokens": 1247 },
+  "pricing": {
+    "source": "AWS Price List API, AmazonBedrock, us-east-1, on-demand standard",
+    "inputUsdPer1KTokens": 0.000035,
+    "outputUsdPer1KTokens": 0.00014
+  },
+  "caveats": "Small sample; mixes coaching and final-feedback calls; includes the bounded verification runs from 2026-11-26."
+}

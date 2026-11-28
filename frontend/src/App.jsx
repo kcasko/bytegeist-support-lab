@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BrandMark, CoachMascot } from "./Art.jsx";
+import { createOpenGuard, runGuardedOpen } from "./openGuard.js";
 import heroBannerUrl from "./assets/bytegeist-lab-banner.webp";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -218,6 +219,7 @@ function App() {
   const commandInputRef = useRef(null);
   const coachHistoryRef = useRef(null);
   const activeSessionRef = useRef("");
+  const [openGuard] = useState(createOpenGuard);
 
   useEffect(() => {
     async function loadScenarios() {
@@ -281,26 +283,66 @@ function App() {
     return response.json();
   }
 
-  async function startScenarioFromQueue(scenarioSummary) {
-    try {
-      setScenarioLoadError("");
-      const response = await fetch(
-        `${API_URL}/scenarios/${scenarioSummary.scenarioId}`
-      );
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-      const scenario = await response.json();
-      await startScenario({ ...scenario, id: scenario.scenarioId });
-    } catch (error) {
-      console.error("Unable to load scenario:", error);
-      setScenarioLoadError(
-        "Unable to open this training incident. Please try again."
-      );
-    }
+  function applyTutorSession(session) {
+    activeSessionRef.current = session.sessionId;
+    setSessionId(session.sessionId);
+    setHintLevel(session.hintLevel ?? 1);
   }
 
-  async function startScenario(scenario) {
+  function reportSessionError(error) {
+    console.error("Unable to start tutor session:", error);
+    setSessionError(error.message || "Unable to start the training session.");
+  }
+
+  // Every open/restart/retry takes a fresh guard token, so a slower earlier
+  // response can never replace the incident or session now on screen.
+  function openIncident({ scenario, loadScenario }) {
+    setScenarioLoadError("");
+    return runGuardedOpen(openGuard, openGuard.next(), {
+      loadScenario,
+      beginScenario: (loaded) => {
+        const next = loaded ?? scenario;
+        resetIncident(next);
+        return next;
+      },
+      createSession: (next) => createTutorSession(next.id),
+      applySession: (session) => {
+        applyTutorSession(session);
+        requestAnimationFrame(() => {
+          commandInputRef.current?.focus({ preventScroll: true });
+        });
+      },
+      onLoadError: (error) => {
+        console.error("Unable to load scenario:", error);
+        setScenarioLoadError(
+          "Unable to open this training incident. Please try again."
+        );
+      },
+      onSessionError: reportSessionError,
+      onSettled: () => setIsStartingSession(false),
+    });
+  }
+
+  function startScenarioFromQueue(scenarioSummary) {
+    return openIncident({
+      loadScenario: async () => {
+        const response = await fetch(
+          `${API_URL}/scenarios/${scenarioSummary.scenarioId}`
+        );
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+        const scenario = await response.json();
+        return { ...scenario, id: scenario.scenarioId };
+      },
+    });
+  }
+
+  function startScenario(scenario) {
+    return openIncident({ scenario });
+  }
+
+  function resetIncident(scenario) {
     activeSessionRef.current = "";
     setBuddyState(null);
     setBuddyModel(null);
@@ -332,44 +374,24 @@ function App() {
     });
 
     setIsStartingSession(true);
-    try {
-      const session = await createTutorSession(scenario.id);
-      activeSessionRef.current = session.sessionId;
-      setSessionId(session.sessionId);
-      setHintLevel(session.hintLevel ?? 1);
-      requestAnimationFrame(() => {
-        commandInputRef.current?.focus({ preventScroll: true });
-      });
-    } catch (error) {
-      console.error("Unable to start tutor session:", error);
-      setSessionError(
-        error.message || "Unable to start the training session."
-      );
-    } finally {
-      setIsStartingSession(false);
-    }
   }
 
-  async function retryTutorSession() {
+  function retryTutorSession() {
     if (!activeScenario) return;
+    const scenarioId = activeScenario.id;
     setSessionError("");
     setIsStartingSession(true);
-    try {
-      const session = await createTutorSession(activeScenario.id);
-      activeSessionRef.current = session.sessionId;
-      setSessionId(session.sessionId);
-      setHintLevel(session.hintLevel ?? 1);
-    } catch (error) {
-      console.error("Unable to restart tutor session:", error);
-      setSessionError(
-        error.message || "Unable to start the training session."
-      );
-    } finally {
-      setIsStartingSession(false);
-    }
+    return runGuardedOpen(openGuard, openGuard.next(), {
+      createSession: () => createTutorSession(scenarioId),
+      applySession: applyTutorSession,
+      onSessionError: reportSessionError,
+      onSettled: () => setIsStartingSession(false),
+    });
   }
 
   function returnHome() {
+    openGuard.invalidate();
+    setIsStartingSession(false);
     activeSessionRef.current = "";
     setBuddyState(null);
     setBuddyModel(null);
@@ -741,6 +763,7 @@ function App() {
                     <button
                       className="btn btn-primary btn-sm"
                       onClick={() => startScenarioFromQueue(scenario)}
+                      aria-label={`Open ${scenario.ticketNumber}: ${scenario.title}`}
                     >
                       Open →
                     </button>

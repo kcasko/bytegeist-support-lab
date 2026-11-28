@@ -20,7 +20,7 @@ function normalizeCommand(value) {
     .toLowerCase();
 }
 
-async function recordCommand({
+async function recordCommand(dynamodb, {
   sessionId,
   scenarioId,
   command,
@@ -83,13 +83,30 @@ async function recordCommand({
   return entry;
 }
 
-export const handler = async (event) => {
+export const createHandler = ({ db = dynamodb } = {}) => async (event) => {
   try {
     const scenarioId = event.pathParameters?.id;
-    const body = JSON.parse(event.body || "{}");
+
+    // Reject malformed or non-object bodies before any database access.
+    let body;
+    try {
+      body = JSON.parse(event.body || "{}");
+    } catch {
+      return response(400, { error: "Invalid JSON body." });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return response(400, { error: "Invalid JSON body." });
+    }
 
     const submittedCommand = body.command;
+    // A missing session keeps the existing unrecorded command preview.
     const sessionId = body.sessionId ?? null;
+    if (
+      sessionId !== null &&
+      (typeof sessionId !== "string" || !sessionId.trim() || sessionId.length > 128)
+    ) {
+      return response(400, { error: "A valid training session is required." });
+    }
 
     if (!scenarioId) {
       return response(400, {
@@ -112,7 +129,7 @@ export const handler = async (event) => {
       });
     }
 
-    const result = await dynamodb.send(
+    const result = await db.send(
       new GetCommand({
         TableName: scenarioTable,
 
@@ -178,7 +195,7 @@ Type "help" to view available troubleshooting commands.`;
     }
 
     try {
-      await recordCommand({
+      await recordCommand(db, {
         sessionId,
         scenarioId,
         command: submittedCommand,
@@ -221,6 +238,8 @@ Type "help" to view available troubleshooting commands.`;
     });
   }
 };
+
+export const handler = createHandler();
 
 function response(statusCode, body) {
   return {

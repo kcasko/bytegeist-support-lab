@@ -241,13 +241,13 @@ export function createHandler({
         });
       }
 
-      if (!diagnosis || typeof diagnosis !== "string") {
+      if (typeof diagnosis !== "string" || !diagnosis.trim()) {
         return response(400, {
           error: "Diagnosis is required.",
         });
       }
 
-      if (!solution || typeof solution !== "string") {
+      if (typeof solution !== "string" || !solution.trim()) {
         return response(400, {
           error: "Solution is required.",
         });

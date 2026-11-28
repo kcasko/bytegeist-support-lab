@@ -16,9 +16,9 @@ Welcome to Troubleshootception.
 
 ## The perfect score that shouldn't exist
 
-For the challenge, I ran the official AWS Agent Toolkit `aws-well-architected-review` skill in Claude Code. The review evaluated 57 questions using a freshly validated framework inventory. One high-risk finding stood out: the scoring Lambda trusted command claims from the browser instead of verifying the server's own session history (SEC11, SEC07 and REL04).
+For the challenge, I ran the official AWS Agent Toolkit `aws-well-architected-review` skill in Claude Code. The review assessed all 57 framework questions using a freshly validated inventory. Assessed, not passed: most came back partially implemented, which is about right for a student project. One high-risk finding stood out: the scoring Lambda trusted command claims from the browser instead of verifying the server's own session history (SEC11, SEC07 and REL04).
 
-I had previously acknowledged the limitations of client-side grading evidence, but the review connected that weakness to security and reliability and gave me a concrete remediation target.
+I had previously acknowledged the limitations of client-side grading evidence, but the review connected that weakness to security and reliability and gave me a concrete remediation target. I chose this recommendation first because a troubleshooting lab that rewards an investigation that never happened undermines its own educational purpose. Fixing it mattered more than adding another feature.
 
 I reproduced the issue against the original Lambda handler using local SDK stubs. Correct written answers without investigation earned 80/100. With unverified browser claims, the same answers earned 100/100. The handler never read a server session.
 
@@ -41,7 +41,7 @@ If Bedrock fails, the committed grade survives. The submit Lambda's new permissi
 | Identical repeat submission | Grading and coaching path repeated | Saved grade returned |
 | Legitimate investigations | Prior walkthroughs succeeded | All five still earn 100/100 |
 
-The before results came from the unmodified historical Lambda with SDK transports stubbed. After local validation with DynamoDB Local and a Bedrock stub, I deployed the fix and ran the bounded live AWS API checks: 43/43 requests behaved as expected. All five legitimate scenarios earned 100/100 and returned coaching feedback. Desktop and mobile browser tests also passed, along with 36 local unit and regression tests.
+The before results came from the unmodified historical Lambda with SDK transports stubbed. After local validation with DynamoDB Local and a Bedrock stub, I deployed the fix and ran the bounded live AWS API checks: 43/43 requests behaved as expected. All five legitimate scenarios earned 100/100. Desktop Chromium and an emulated iPhone 13 viewport also passed browser checks, along with 36 local unit and regression tests.
 
 The local concurrent-submission test confirmed one grade commit and one application-level model invocation. I have not measured cloud cost savings, and this is not an exam-proctoring system. It is a practice lab where learners should receive credit for the evidence they actually collect.
 
@@ -65,6 +65,8 @@ Developer remains under observation.
 
 Live application: https://supportlab.casko.dev/
 
-Source and evidence: https://github.com/kcasko/bytegeist-support-lab/tree/hackathon/evidence-decides
+Source and evidence: https://github.com/kcasko/bytegeist-support-lab/tree/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c
+
+[Incident report](https://github.com/kcasko/bytegeist-support-lab/blob/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c/docs/evidence-decides/incident-report.md) | [Original review evidence](https://github.com/kcasko/bytegeist-support-lab/blob/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c/docs/evidence-decides/review-evidence.json) | [Historical baseline](https://github.com/kcasko/bytegeist-support-lab/blob/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c/docs/evidence-decides/before.json) | [Live verification](https://github.com/kcasko/bytegeist-support-lab/blob/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c/docs/evidence-decides/live-results.json) | [Second review](https://github.com/kcasko/bytegeist-support-lab/blob/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c/docs/evidence-decides/post-review-evidence.json) | [Cost-control verification](https://github.com/kcasko/bytegeist-support-lab/blob/a2a652a5278b1ed2dad9ab1ce169bd236bb8e67c/docs/evidence-decides/cost-guards-live.json)
 
 Publishing gate: add the final publicly hosted video URL before submission.
