@@ -1,0 +1,66 @@
+{
+  "release": "Remediation pass 2",
+  "sourceCommit": "26ab4e890fc8d44757be3b1480263819407a0ab4",
+  "recordedSeparatelyFrom": ["live-results.json", "cost-guards-live.json"],
+  "localChecks": {
+    "date": "2026-11-27",
+    "tests": { "submit": 29, "coach": 23, "runCommand": 10, "frontend": 6, "total": 68, "failed": 0 },
+    "frontendLint": "pass",
+    "frontendBuild": "pass",
+    "samValidateLint": "valid"
+  },
+  "backendDeployment": {
+    "stack": "bytegeist-support-lab",
+    "region": "us-east-1",
+    "status": "UPDATE_COMPLETE",
+    "completedAt": "2026-11-28T01:38:47Z",
+    "changeSetReviewed": "Code package (S3Key) changes only on CoachScenarioFunction, RunCommandFunction and SubmitScenarioFunction; no replacements, deletions or IAM changes"
+  },
+  "frontendDeployment": {
+    "service": "AWS Amplify Hosting (manual deployment)",
+    "branch": "main",
+    "jobId": "26",
+    "status": "SUCCEED",
+    "completedAt": "2026-11-28T01:40:01Z",
+    "servedBundle": "assets/index-DhDASw77.js (matches the local build of the source commit)"
+  },
+  "liveApiChecks": [
+    {
+      "script": "backend/submit-scenario/verify-release-live.mjs",
+      "verifiedAt": "2026-11-28T01:40:52.216Z",
+      "passed": true,
+      "requests": 8,
+      "incidentListCount": 5,
+      "answerKeyInListOrDetail": false,
+      "malformedJsonStatus": { "command": 400, "coach": 400, "submit": 400 },
+      "blankAnswerStatus": 400,
+      "unverifiedClientClaims": { "total": 80, "troubleshooting": 0 }
+    },
+    {
+      "script": "backend/submit-scenario/verify-cost-guards-live.mjs",
+      "verifiedAt": "2026-11-28T01:41:05.463Z",
+      "passed": true,
+      "requests": 9,
+      "score": 100,
+      "troubleshooting": 20,
+      "feedbackCheck": "response feedback did not contain the 'temporarily unavailable' fallback (string check only)",
+      "coachRequestCount": 1,
+      "identicalReplay": true,
+      "closedCoachRejected": true,
+      "dailyCoachCounterAdvanced": true,
+      "dailySubmitCounterAdvanced": true
+    }
+  ],
+  "liveBrowserCheck": {
+    "url": "https://supportlab.casko.dev/",
+    "browser": "Chromium (Electron), desktop viewport",
+    "distinctQueueButtonNames": 5,
+    "incidentOpened": "INC-1001 workspace loaded with terminal input and no error",
+    "terminalCommand": "help returned the command list"
+  },
+  "notVerifiedLive": [
+    "Daily coaching cap of 300 was not exercised (no quota exhaustion in production)",
+    "Overlapping incident opens (covered by local deterministic tests only)",
+    "Mobile viewport and assistive-technology playback"
+  ]
+}

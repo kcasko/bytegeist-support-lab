@@ -98,9 +98,10 @@ For the integration, start AWS DynamoDB Local with Java 17+ in memory, using a f
 | 40 unit tests after quota hardening; DynamoDB Local quota contention | 2026-11-26 | local | Historical |
 | 9-request live smoke (`cost-guards-live.json`) | 2026-11-26 | deployed AWS | Historical, not rerun |
 | 40 unit tests (24 submit + 16 coach) | 2026-11-27 | local, independent audit | Rerun, passed |
-| Remediation pass 2: 68 tests (submit 29, coach 23, run-command 10, frontend 6), lint, build, `sam validate` | 2026-11-27 | local | Passed. Not deployed. |
+| Remediation pass 2: 68 tests (submit 29, coach 23, run-command 10, frontend 6), lint, build, `sam validate` | 2026-11-27 | local | Passed |
+| Remediation pass 2 deployment: 17 bounded live API requests plus a live browser check (`release-verification.json`) | 2026-11-28 UTC | deployed AWS, source `26ab4e8` | New, passed |
 
-Remediation pass 2 rejects malformed or non-object request bodies and invalid session IDs before database access in run-command, coach and submit, rejects whitespace-only answers, fixes a frontend race where a slow earlier incident open could replace the newer one, gives each queue button a distinct accessible name, and removes an obsolete copy of the original grader from `frontend/backend/`; the tracked Vite and SAM paths did not package this copy. The live AWS results above describe the previously deployed revision only.
+Remediation pass 2 rejects malformed or non-object request bodies and invalid session IDs before database access in run-command, coach and submit, rejects whitespace-only answers, fixes a frontend race where a slow earlier incident open could replace the newer one, gives each queue button a distinct accessible name, and removes an obsolete copy of the original grader from `frontend/backend/`; the tracked Vite and SAM paths did not package this copy. The 43 and 9 live request results above describe the previously deployed revision. Pass 2 was deployed from commit `26ab4e8` and verified separately in [release-verification.json](release-verification.json).
 
 ## Limits and remaining risks
 
